@@ -7,6 +7,7 @@ import { useFonts } from "expo-font";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { colors } from "@/theme/colors";
+import { ModuleSwitcher } from "@/components/ModuleSwitcher";
 
 export default function Layout() {
 
@@ -20,6 +21,7 @@ export default function Layout() {
           statusBarHidden: true,
           contentStyle: { backgroundColor: colors.black }
         }} />
+        <ModuleSwitcher />
       </View>
     </KeyboardProvider>
   )
