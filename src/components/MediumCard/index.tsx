@@ -1,11 +1,12 @@
-import { View } from 'react-native'
+import { Pressable, PressableProps } from 'react-native'
 import React, { ReactNode } from 'react'
 import { styles } from './style';
 
-export default function MediumCard({ children }: { children?: ReactNode }) {
+
+export default function MediumCard({ children, ...rest }: { children?: ReactNode } & PressableProps) {
   return (
-    <View style={styles.container}>
+    <Pressable style={styles.container} {...rest}>
       {children}
-    </View>
+    </Pressable>
   )
 }

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors } from '@/theme/colors'
+import { fonts } from '@/theme/fonts';
 
 
 export const styles = StyleSheet.create({
@@ -13,6 +14,26 @@ export const styles = StyleSheet.create({
   headerCard: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    paddingTop: 4
+  },
+  titleCard: {
+    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 16
+  },
+  Cardlabel: {
+    color: colors.white,
+    alignSelf: 'flex-start'
+  },
+  percentage: {
+    color: colors.white,
+    fontFamily: fonts.black,
+    fontSize: 36
+  },
+  footer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: 6
   }
 });

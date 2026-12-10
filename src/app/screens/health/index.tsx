@@ -10,6 +10,8 @@ import Gradient from "@/components/Gradient";
 import { styles } from "./styles";
 import TextHeader from "@/components/TextHeader";
 import MediumCard from "@/components/MediumCard";
+import HydrationWave from "@/components/HydrationWave";
+import { fonts } from "@/theme/fonts";
 
 export default function HealthScreen() {
   return (
@@ -44,9 +46,25 @@ export default function HealthScreen() {
 
           <View style={styles.cards}>
             <MediumCard>
+              {/* Ondinha de hidratação: depois trocar o 50 pelo valor real */}
+              <HydrationWave percentage={50} />
               <View style={styles.headerCard}>
-                <Text>Hidratação</Text>
+                <Text style={styles.titleCard}>Hidratação</Text>
                 <MaterialCommunityIcons name="chevron-right" size={24} color={colors.gray[700]} />
+              </View>
+              <View style={styles.footer}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
+                  <Text style={styles.percentage}>50</Text>
+                  <Text style={{
+                    fontFamily: fonts.black,
+                    fontSize: 18, color:
+                      colors.white
+                  }}
+                  >
+                    %
+                  </Text>
+                </View>
+                <Text style={styles.Cardlabel}>Faltam 1L</Text>
               </View>
             </MediumCard>
             <MediumCard>
