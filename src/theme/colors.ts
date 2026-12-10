@@ -181,6 +181,12 @@ export const colors = {
 
   white: "#f3f7f3",
   translucent: "rgba(238, 238, 238, 0.5)",
-  black: "#151311",
-  onyx: "#111111"
+  black: "#08080b",
+  onyx: "#111111",
+
+  health: {
+    light: "#A7F3D0",  // 300
+    medium: "#10B981", // 500
+    dark: "#065F46",   // 800
+  },
 };

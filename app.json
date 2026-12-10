@@ -31,7 +31,7 @@
         {
           "backgroundColor": "#e0241b",
           "image": "./src/assets/image/supremacyIcon.png",
-          "imageWidth": 100,
+          "imageWidth": 80,
           "resizeMode": "contain"
         }
       ],
