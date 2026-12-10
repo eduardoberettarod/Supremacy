@@ -44,12 +44,19 @@ const BLOB_CONFIG = [
 
 export type GradientColors = readonly [string, string, string];
 
-export function getBlobs(colors: GradientColors) {
-  return BLOB_CONFIG.map(({ innerColor, outerColor, ...blob }) => ({
-    ...blob,
-    inner: colors[innerColor],
-    outer: colors[outerColor],
-  }));
+export function getBlobs(colors: GradientColors, origin: 'top' | 'bottom' = 'top') {
+  return BLOB_CONFIG.map(({ innerColor, outerColor, ...blob }) => {
+    const { top, ...horizontalPosition } = blob.position;
+
+    return {
+      ...blob,
+      position: origin === 'bottom'
+        ? { ...horizontalPosition, bottom: top }
+        : blob.position,
+      inner: colors[innerColor],
+      outer: colors[outerColor],
+    };
+  });
 }
 
 export const styles = StyleSheet.create({

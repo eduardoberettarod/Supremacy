@@ -7,10 +7,11 @@ type HeaderGradientProps = {
   colors: GradientColors;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
+  origin?: 'top' | 'bottom';
 };
 
-export default function Gradient({ colors, style, children }: HeaderGradientProps) {
-  const blobs = getBlobs(colors);
+export default function Gradient({ colors, style, children, origin = 'top' }: HeaderGradientProps) {
+  const blobs = getBlobs(colors, origin);
 
   return (
     <View style={style}>
