@@ -11,13 +11,26 @@ import { styles } from "./styles";
 import TextHeader from "@/components/TextHeader";
 import MediumCard from "@/components/MediumCard";
 import HydrationWave from "@/components/HydrationWave";
+import BodyCard from "@/components/BodyCard";
+import StepsCard from "@/components/StepsCard";
+import SleepCard from "@/components/SleepCard";
 import { fonts } from "@/theme/fonts";
 
 // Constantes fora do componente: referências estáveis (não recriadas a cada render),
 // o que mantém o memo do Gradient / HydrationWave funcionando.
 const BACKGROUND_GRADIENT = [colors.health.light, colors.health.medium, colors.health.dark] as const;
-const CARD_GRADIENT = [colors.health.light, colors.health.medium, colors.onyx] as const;
-const LARGE_CARD_STYLE = { borderColor: colors.health.light };
+
+
+// Dados de exemplo: trocar pelos valores reais quando houver fonte.
+const STEPS_WEEK = [
+  { label: 'S', steps: 5200 },
+  { label: 'S', steps: 7800 },
+  { label: 'D', steps: 4300 },
+  { label: 'S', steps: 9100 },
+  { label: 'T', steps: 6700 },
+  { label: 'Q', steps: 8400 },
+  { label: 'Q', steps: 6240 },
+] as const;
 
 export default function HealthScreen() {
   return (
@@ -33,11 +46,7 @@ export default function HealthScreen() {
         />
       </View>
       <View style={{ marginTop: 50 }}>
-        <LargeCard style={LARGE_CARD_STYLE}>
-          <Gradient
-            colors={CARD_GRADIENT}
-            style={StyleSheet.absoluteFill}
-          />
+        <LargeCard>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Entypo name="heart" size={46} color={colors.health.light} />
             <Text style={styles.label}>
@@ -71,9 +80,12 @@ export default function HealthScreen() {
                 <Text style={styles.Cardlabel}>Faltam 1L</Text>
               </View>
             </MediumCard>
-            <MediumCard>
-              <Text>sadds</Text>
-            </MediumCard>
+            <BodyCard weightKg={72.4} heightM={1.77} />
+          </View>
+
+          <View style={[styles.cards, { marginTop: 6 }]}>
+            <StepsCard week={STEPS_WEEK} />
+            <SleepCard bedtime="23:10" wakeTime="06:30" />
           </View>
 
         </View>

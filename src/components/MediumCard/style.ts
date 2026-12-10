@@ -11,6 +11,6 @@ export const styles = StyleSheet.create({
     padding: 14,
     paddingHorizontal: 16,
     flex: 1,
-    minHeight: 200
+    minHeight: 230
   }
 });

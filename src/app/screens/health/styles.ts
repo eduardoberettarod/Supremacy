@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
   headerCard: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 8,
     justifyContent: 'space-between',
     paddingTop: 4
   },
@@ -28,8 +29,8 @@ export const styles = StyleSheet.create({
   },
   percentage: {
     color: colors.white,
-    fontFamily: fonts.black,
-    fontSize: 36
+    fontFamily: fonts.semibold,
+    fontSize: 32
   },
   footer: {
     flex: 1,
