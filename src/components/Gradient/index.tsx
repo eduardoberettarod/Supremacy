@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import GlowBlob from '@/components/GlowBlob';
 import { getBlobs, GradientColors, styles } from './styles';
@@ -10,20 +10,18 @@ type HeaderGradientProps = {
   origin?: 'top' | 'bottom';
 };
 
-export default function Gradient({ colors, style, children, origin = 'top' }: HeaderGradientProps) {
-  const blobs = getBlobs(colors, origin);
+function Gradient({ colors, style, children, origin = 'top' }: HeaderGradientProps) {
+  // Dependências por valor (e não pela referência do array), para que um array
+  // novo com as mesmas cores não recalcule os blobs nem re-renderize o glow.
+  const [c0, c1, c2] = colors;
+  const blobs = useMemo(() => getBlobs([c0, c1, c2], origin), [c0, c1, c2, origin]);
 
   return (
     <View style={style}>
       {/* Glow animado: atrás do conteúdo, não captura toques */}
       <View pointerEvents="none" style={styles.glow}>
         {blobs.map((blob) => (
-          <GlowBlob
-            key={blob.id}
-            {...blob}
-            scale={[blob.scale[0], blob.scale[1]]}
-            opacity={[blob.opacity[0], blob.opacity[1]]}
-          />
+          <GlowBlob key={blob.id} {...blob} />
         ))}
       </View>
 
@@ -31,3 +29,5 @@ export default function Gradient({ colors, style, children, origin = 'top' }: He
     </View>
   );
 }
+
+export default memo(Gradient);

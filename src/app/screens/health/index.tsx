@@ -13,11 +13,17 @@ import MediumCard from "@/components/MediumCard";
 import HydrationWave from "@/components/HydrationWave";
 import { fonts } from "@/theme/fonts";
 
+// Constantes fora do componente: referências estáveis (não recriadas a cada render),
+// o que mantém o memo do Gradient / HydrationWave funcionando.
+const BACKGROUND_GRADIENT = [colors.health.light, colors.health.medium, colors.health.dark] as const;
+const CARD_GRADIENT = [colors.health.light, colors.health.medium, colors.onyx] as const;
+const LARGE_CARD_STYLE = { borderColor: colors.health.light };
+
 export default function HealthScreen() {
   return (
     <Scroll>
       <Gradient
-        colors={[colors.health.light, colors.health.medium, colors.health.dark]}
+        colors={BACKGROUND_GRADIENT}
         style={StyleSheet.absoluteFill}
         origin="bottom"
       />
@@ -27,11 +33,9 @@ export default function HealthScreen() {
         />
       </View>
       <View style={{ marginTop: 50 }}>
-        <LargeCard
-          style={{ borderColor: colors.health.light }}
-        >
+        <LargeCard style={LARGE_CARD_STYLE}>
           <Gradient
-            colors={[colors.health.light, colors.health.medium, colors.onyx]}
+            colors={CARD_GRADIENT}
             style={StyleSheet.absoluteFill}
           />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

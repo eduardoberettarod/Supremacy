@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -62,6 +62,8 @@ export function ModuleSwitcher() {
 
   useEffect(() => clearTapTimer, [clearTapTimer]);
 
+  const closeMenu = useCallback(() => setOpen(false), []);
+
   const goTo = useCallback(
     (page: AppPage) => {
       setOpen(false);
@@ -92,7 +94,7 @@ export function ModuleSwitcher() {
       {open && (
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={() => setOpen(false)}
+          onPress={closeMenu}
           accessibilityLabel="Fechar menu de módulos"
         />
       )}
@@ -137,7 +139,7 @@ type ItemProps = {
   onPress: (page: AppPage) => void;
 };
 
-function Item({ page, active, onPress }: ItemProps) {
+const Item = memo(function Item({ page, active, onPress }: ItemProps) {
   return (
     <Pressable
       onPress={() => onPress(page)}
@@ -153,7 +155,7 @@ function Item({ page, active, onPress }: ItemProps) {
       />
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   anchor: {

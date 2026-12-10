@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { memo, useCallback } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -23,12 +24,12 @@ type GlowBlobProps = {
   delay?: number;
   driftX?: number; // quanto desliza no eixo X (px, para cada lado)
   driftY?: number;
-  scale?: [number, number];
-  opacity?: [number, number]; // pulsa entre esses valores => "troca" de cor
+  scale?: readonly [number, number];
+  opacity?: readonly [number, number]; // pulsa entre esses valores => "troca" de cor
   style?: StyleProp<ViewStyle>;
 };
 
-export default function GlowBlob({
+function GlowBlob({
   id,
   size,
   inner,
@@ -46,22 +47,26 @@ export default function GlowBlob({
   const y = useSharedValue(0);
   const pulse = useSharedValue(0);
 
-  useEffect(() => {
-    const easing = Easing.inOut(Easing.sin);
-    const loop = (ms: number) =>
-      withDelay(delay, withRepeat(withTiming(1, { duration: ms, easing }), -1, true));
+  // As animações só rodam com a tela em foco: telas que ficam montadas por baixo
+  // (ou fora de vista) não gastam a UI thread à toa.
+  useFocusEffect(
+    useCallback(() => {
+      const easing = Easing.inOut(Easing.sin);
+      const loop = (ms: number) =>
+        withDelay(delay, withRepeat(withTiming(1, { duration: ms, easing }), -1, true));
 
-    // durações diferentes em cada eixo => movimento orgânico, sem repetir padrão
-    x.value = loop(duration);
-    y.value = loop(duration * 1.35);
-    pulse.value = loop(duration * 1.2);
+      // durações diferentes em cada eixo => movimento orgânico, sem repetir padrão
+      x.value = loop(duration);
+      y.value = loop(duration * 1.35);
+      pulse.value = loop(duration * 1.2);
 
-    return () => {
-      cancelAnimation(x);
-      cancelAnimation(y);
-      cancelAnimation(pulse);
-    };
-  }, [delay, duration, x, y, pulse]);
+      return () => {
+        cancelAnimation(x);
+        cancelAnimation(y);
+        cancelAnimation(pulse);
+      };
+    }, [delay, duration, x, y, pulse]),
+  );
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(pulse.value, [0, 1], opacity),
@@ -76,6 +81,7 @@ export default function GlowBlob({
     <Animated.View
       pointerEvents="none"
       renderToHardwareTextureAndroid
+      shouldRasterizeIOS
       style={[styles.blob, { width: size, height: size }, position, animatedStyle, style]}
     >
       <Svg width={size} height={size}>
@@ -96,3 +102,6 @@ export default function GlowBlob({
     </Animated.View>
   );
 }
+
+// memo: o Gradient só redesenha os blobs se as cores/props realmente mudarem
+export default memo(GlowBlob);
