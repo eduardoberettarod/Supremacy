@@ -58,9 +58,10 @@ type StepperProps = {
   min: number;
   max: number;
   onChange: (value: number) => void;
+  buttonsBelow?: boolean;
 };
 
-export function GoalStepper({ value, unit, step, min, max, onChange }: StepperProps) {
+export function GoalStepper({ value, unit, step, min, max, onChange, buttonsBelow }: StepperProps) {
   const button = (icon: 'minus' | 'plus', next: number, disabled: boolean) => (
     <Pressable
       onPress={() => onChange(next)}
@@ -72,14 +73,29 @@ export function GoalStepper({ value, unit, step, min, max, onChange }: StepperPr
       <MaterialCommunityIcons name={icon} size={22} color={colors.white} />
     </Pressable>
   );
+  const goal = (
+    <Text style={styles.goal}>
+      {formatNumber(value)} <Text style={styles.goalUnit}>{unit}</Text>
+    </Text>
+  );
 
   return (
-    <View style={styles.stepper}>
-      {button('minus', Math.max(min, value - step), value <= min)}
-      <Text style={styles.goal}>
-        {formatNumber(value)} <Text style={styles.goalUnit}>{unit}</Text>
-      </Text>
-      {button('plus', Math.min(max, value + step), value >= max)}
+    <View style={[styles.stepper, buttonsBelow && styles.stepperStacked]}>
+      {buttonsBelow ? (
+        <>
+          {goal}
+          <View style={styles.stepperButtons}>
+            {button('minus', Math.max(min, value - step), value <= min)}
+            {button('plus', Math.min(max, value + step), value >= max)}
+          </View>
+        </>
+      ) : (
+        <>
+          {button('minus', Math.max(min, value - step), value <= min)}
+          {goal}
+          {button('plus', Math.min(max, value + step), value >= max)}
+        </>
+      )}
     </View>
   );
 }

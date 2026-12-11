@@ -21,7 +21,7 @@ function getStatusLabel(status: string) {
 }
 
 function StepsCard({ onPress }: Props) {
-  const { steps, goal, isGoalLoading } = useStepsToday();
+  const { steps, goal, isGoalLoading, week, syncError, goalError } = useStepsToday();
   const hasTodaySteps = steps.status === 'ready' && steps.hasTodayRecords;
   const todaySteps = steps.status === 'ready' ? steps.todaySteps : 0;
   const progress = Math.round((todaySteps / goal) * 100);
@@ -37,11 +37,19 @@ function StepsCard({ onPress }: Props) {
         : steps.status === 'no-records'
           ? `Sem registros · meta ${formatNumber(goal)}`
           : getStatusLabel(steps.status);
-  const week = steps.status === 'ready' ? steps.days : [];
   const max = Math.max(1, ...week.map((day) => day.steps));
+  const displayedCaption = syncError || goalError
+    ? `${caption} · Sincronização pendente`
+    : caption;
 
   return (
-    <HealthCard title="Passos" value={value} caption={caption} onPress={onPress}>
+    <HealthCard
+      title="Passos"
+      value={value}
+      caption={displayedCaption}
+      captionStyle={steps.status === 'permission-required' ? { fontSize: 12 } : undefined}
+      onPress={onPress}
+    >
       {week.length > 0 ? (
         <View style={styles.chart}>
           {week.map((day) => {
@@ -62,7 +70,7 @@ function StepsCard({ onPress }: Props) {
             );
           })}
         </View>
-      ) : (
+      ) : steps.status === 'permission-required' ? null : (
         <Text style={styles.emptyState}>{getStatusLabel(steps.status)}</Text>
       )}
     </HealthCard>

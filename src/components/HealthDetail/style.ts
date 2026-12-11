@@ -3,29 +3,94 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
 export const styles = StyleSheet.create({
-  page: { flex: 1 },
-  content: { marginTop: 72 },
+  page: {
+    flex: 1
+  },
+  content: {
+    marginTop: 72
+  },
   card: {
-    backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[700],
-    borderRadius: 36, overflow: 'hidden', padding: 20,
+    overflow: 'hidden',
+    padding: 20,
   },
-  section: { marginTop: 28, gap: 12 },
-  sectionTitle: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
-  row: { flexDirection: 'row', gap: 6 },
+  section: {
+    marginTop: 28,
+    gap: 12
+  },
+  sectionTitle: {
+    marginTop: 12,
+    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    textAlign: 'center'
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 6
+  },
   chip: {
-    flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 18,
-    backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[800],
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderRadius: 18,
+    backgroundColor: colors.onyx,
+    borderWidth: 1,
+    borderColor: colors.gray[800],
   },
-  chipSelected: { borderColor: colors.health.medium, backgroundColor: colors.health.dark },
-  chipText: { color: colors.gray[300], fontFamily: fonts.medium, fontSize: 14 },
-  chipTextSelected: { color: colors.white },
-  pressed: { opacity: 0.4 },
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  chipSelected: {
+    borderColor: colors.health.medium,
+    backgroundColor: colors.health.dark
+  },
+  chipText: {
+    color: colors.gray[300],
+    fontFamily: fonts.medium,
+    fontSize: 14
+  },
+  chipTextSelected: {
+    color: colors.white
+  },
+  pressed: {
+    opacity: 0.4
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
+  stepperStacked: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: 12
+  },
+  stepperButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12
+  },
   round: {
-    width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[700],
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.onyx,
+    borderWidth: 1,
+    borderColor: colors.gray[700],
   },
-  goal: { color: colors.white, fontFamily: fonts.black, fontSize: 28 },
-  goalUnit: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 14 },
-  link: { alignSelf: 'center', marginTop: 28, padding: 8 },
+  goal: {
+    color: colors.white,
+    fontFamily: fonts.black,
+    fontSize: 28
+  },
+  goalUnit: {
+    color: colors.gray[400],
+    fontFamily: fonts.medium,
+    fontSize: 14
+  },
+  link: {
+    alignSelf: 'center',
+    marginTop: 28,
+    padding: 8
+  },
 });

@@ -7,6 +7,7 @@ import {
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
+import { getLastSevenLocalDateKeys, localDateKey } from '@/utils/localDate';
 
 const STEPS_PERMISSION = { accessType: 'read', recordType: 'Steps' } as const;
 const REFRESH_INTERVAL_MS = 15_000;
@@ -30,13 +31,6 @@ let initialization: Promise<boolean> | undefined;
 let cachedSnapshot: Extract<StepsSnapshot, { status: 'ready' | 'no-records' }> | undefined;
 let cachedAt = 0;
 let readInFlight: Promise<Extract<StepsSnapshot, { status: 'ready' | 'no-records' }>> | undefined;
-
-function localDateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
 function localDayBoundaryInstant(date: Date) {
   return date.toISOString();
@@ -84,10 +78,11 @@ async function readWeek(): Promise<Extract<StepsSnapshot, { status: 'ready' | 'n
     timeRangeSlicer: { period: 'DAYS', length: 1 },
   });
 
-  const bucketsByDate = new Map(buckets.map((bucket) => [bucket.startTime.slice(0, 10), bucket]));
-  const days: StepDay[] = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + index);
-    const bucket = bucketsByDate.get(localDateKey(date));
+  const bucketsByDate = new Map(
+    buckets.map((bucket) => [localDateKey(new Date(bucket.startTime)), bucket]),
+  );
+  const days: StepDay[] = getLastSevenLocalDateKeys(now).map((dateKey) => {
+    const bucket = bucketsByDate.get(dateKey);
     const total = bucket?.result.COUNT_TOTAL ?? 0;
     if (!Number.isFinite(total) || total < 0) {
       throw new Error('O Health Connect retornou uma contagem de passos inválida.');
@@ -95,7 +90,7 @@ async function readWeek(): Promise<Extract<StepsSnapshot, { status: 'ready' | 'n
     const steps = Math.floor(total);
     const hasRecords = steps > 0 || (bucket?.result.dataOrigins?.length ?? 0) > 0;
 
-    return { date: localDateKey(date), steps, hasRecords };
+    return { date: dateKey, steps, hasRecords };
   });
 
   const today = days.find((day) => day.date === localDateKey(todayStart));
@@ -111,7 +106,7 @@ async function readWeek(): Promise<Extract<StepsSnapshot, { status: 'ready' | 'n
   };
 }
 
-export async function getStepsSnapshot(): Promise<StepsSnapshot> {
+export async function getStepsSnapshot(forceRefresh = false): Promise<StepsSnapshot> {
   const availability = await checkAvailability();
   if (availability.status !== 'available') return availability;
 
@@ -120,7 +115,7 @@ export async function getStepsSnapshot(): Promise<StepsSnapshot> {
     return { status: 'permission-required' };
   }
 
-  if (cachedSnapshot && Date.now() - cachedAt < REFRESH_INTERVAL_MS) return cachedSnapshot;
+  if (!forceRefresh && cachedSnapshot && Date.now() - cachedAt < REFRESH_INTERVAL_MS) return cachedSnapshot;
   if (readInFlight) return readInFlight;
 
   readInFlight = readWeek();

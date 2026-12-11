@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import type { StyleProp, TextStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import MediumCard from '@/components/MediumCard';
@@ -12,12 +13,13 @@ type Props = {
   value: string;
   unit?: string;
   caption: string;
+  captionStyle?: StyleProp<TextStyle>;
   children: ReactNode; // representação visual própria de cada card
   onPress?: () => void;
 };
 
 // Moldura comum: mesmo cabeçalho, número grande e legenda do card de Hidratação.
-export default function HealthCard({ title, value, unit, caption, children, onPress }: Props) {
+export default function HealthCard({ title, value, unit, caption, captionStyle, children, onPress }: Props) {
   return (
     <MediumCard onPress={onPress}>
       <View style={health.headerCard}>
@@ -34,7 +36,7 @@ export default function HealthCard({ title, value, unit, caption, children, onPr
           <Text style={health.percentage} numberOfLines={1}>{value}</Text>
           {unit && <Text style={styles.unit}>{unit}</Text>}
         </View>
-        <Text style={health.Cardlabel}>{caption}</Text>
+        <Text style={[health.Cardlabel, captionStyle]}>{caption}</Text>
       </View>
     </MediumCard>
   );

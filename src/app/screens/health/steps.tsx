@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'rea
 import Svg, { Circle } from 'react-native-svg';
 
 import { Chip, DetailPage, GoalStepper } from '@/components/HealthDetail';
+import WeeklyStepsChart from '@/components/HealthDetail/WeeklyStepsChart';
 import { styles as ui } from '@/components/HealthDetail/style';
 import { useStepsToday } from '@/hooks/useStepsToday';
 import { colors } from '@/theme/colors';
@@ -41,6 +42,8 @@ export default function StepsScreen() {
     setGoal,
     isGoalLoading,
     goalError,
+    week,
+    syncError,
     isRequestingAccess,
     refresh,
     requestAccess,
@@ -114,6 +117,18 @@ export default function StepsScreen() {
         {steps.status === 'loading' && <ActivityIndicator color={colors.health.light} />}
       </View>
 
+      <View style={ui.section}>
+        <Text style={ui.sectionTitle}>Últimos 7 dias</Text>
+        {week.length === 7 ? (
+          <WeeklyStepsChart days={week} />
+        ) : (
+          <Text style={local.caption}>
+            {steps.status === 'loading' ? 'Carregando histórico…' : 'Histórico temporariamente indisponível'}
+          </Text>
+        )}
+        {syncError && <Text style={local.error}>Sincronização pendente: {syncError}</Text>}
+      </View>
+
       {canRequestPermission && (
         <Pressable
           onPress={explainPermission}
@@ -144,7 +159,15 @@ export default function StepsScreen() {
                 <Chip key={g} label={formatNumber(g)} selected={g === goal} onPress={() => updateGoal(g)} />
               ))}
             </View>
-            <GoalStepper value={goal} unit="passos" step={500} min={2000} max={30000} onChange={updateGoal} />
+            <GoalStepper
+              value={goal}
+              unit="passos"
+              step={500}
+              min={2000}
+              max={30000}
+              onChange={updateGoal}
+              buttonsBelow
+            />
           </>
         )}
         {goalError && <Text style={local.error}>Não foi possível carregar a meta salva: {goalError}</Text>}
