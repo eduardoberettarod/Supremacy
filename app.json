@@ -16,6 +16,9 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "permissions": [
+        "android.permission.health.READ_STEPS"
+      ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.Supremacy"
@@ -36,7 +39,16 @@
         }
       ],
       "./plugins/with-expo-modules-core-jsi-retry",
-      "./plugins/with-android-ndk-path"
+      "./plugins/with-android-ndk-path",
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
     ]
   }
 }

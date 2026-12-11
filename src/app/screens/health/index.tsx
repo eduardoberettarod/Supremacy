@@ -1,4 +1,5 @@
 import { StyleSheet, View, Text } from "react-native";
+import { router } from "expo-router";
 import { colors } from "@/theme/colors";
 
 import { Entypo } from '@expo/vector-icons';
@@ -21,16 +22,9 @@ import { fonts } from "@/theme/fonts";
 const BACKGROUND_GRADIENT = [colors.health.light, colors.health.medium, colors.health.dark] as const;
 
 
-// Dados de exemplo: trocar pelos valores reais quando houver fonte.
-const STEPS_WEEK = [
-  { label: 'S', steps: 5200 },
-  { label: 'S', steps: 7800 },
-  { label: 'D', steps: 4300 },
-  { label: 'S', steps: 9100 },
-  { label: 'T', steps: 6700 },
-  { label: 'Q', steps: 8400 },
-  { label: 'Q', steps: 6240 },
-] as const;
+// Fora do componente para manter a referência estável (memo dos cards).
+const openHydration = () => router.push("/screens/health/hydration");
+const openSteps = () => router.push("/screens/health/steps");
 
 export default function HealthScreen() {
   return (
@@ -58,7 +52,7 @@ export default function HealthScreen() {
         <View style={{ marginTop: 12 }}>
 
           <View style={styles.cards}>
-            <MediumCard>
+            <MediumCard onPress={openHydration}>
               {/* Ondinha de hidratação: depois trocar o 50 pelo valor real */}
               <HydrationWave percentage={50} />
               <View style={styles.headerCard}>
@@ -84,7 +78,7 @@ export default function HealthScreen() {
           </View>
 
           <View style={[styles.cards, { marginTop: 6 }]}>
-            <StepsCard week={STEPS_WEEK} />
+            <StepsCard onPress={openSteps} />
             <SleepCard bedtime="23:10" wakeTime="06:30" />
           </View>
 

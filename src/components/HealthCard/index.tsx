@@ -13,12 +13,13 @@ type Props = {
   unit?: string;
   caption: string;
   children: ReactNode; // representação visual própria de cada card
+  onPress?: () => void;
 };
 
 // Moldura comum: mesmo cabeçalho, número grande e legenda do card de Hidratação.
-export default function HealthCard({ title, value, unit, caption, children }: Props) {
+export default function HealthCard({ title, value, unit, caption, children, onPress }: Props) {
   return (
-    <MediumCard>
+    <MediumCard onPress={onPress}>
       <View style={health.headerCard}>
         <Text style={[health.titleCard, styles.title]} numberOfLines={1} adjustsFontSizeToFit>
           {title}
