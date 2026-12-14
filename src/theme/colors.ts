@@ -184,9 +184,6 @@ export const colors = {
   black: "#08080b",
   onyx: "#111111",
 
-  // Superfícies do refinamento visual: cards quase pretos, separados do fundo
-  // por bordas finas em vez de preenchimentos mais claros. Tokens novos; os
-  // valores existentes acima não foram alterados.
   surface: {
     card: "#0d0d10",
     raised: "#17171b",
@@ -199,4 +196,10 @@ export const colors = {
     medium: "#10B981", // 500
     dark: "#065F46",   // 800
   },
+
+  finances: {
+    light: "#D8B4FE",
+    medium: "#9333EA",
+    dark: "#581C87"
+  }
 };
