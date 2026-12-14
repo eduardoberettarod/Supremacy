@@ -1,5 +1,6 @@
 import React, { memo, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { KeyboardTypeOptions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -98,4 +99,71 @@ export function GoalStepper({ value, unit, step, min, max, onChange, buttonsBelo
       )}
     </View>
   );
+}
+
+type FieldProps = {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder?: string;
+  suffix?: string;
+  keyboardType?: KeyboardTypeOptions;
+  maxLength?: number;
+};
+
+export function Field({ label, value, onChangeText, placeholder, suffix, keyboardType = 'decimal-pad', maxLength }: FieldProps) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}{suffix ? ` (${suffix})` : ''}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.gray[500]}
+        keyboardType={keyboardType}
+        maxLength={maxLength}
+        style={styles.input}
+        accessibilityLabel={label}
+      />
+    </View>
+  );
+}
+
+type PrimaryButtonProps = { label: string; onPress: () => void; loading?: boolean; disabled?: boolean };
+
+export function PrimaryButton({ label, onPress, loading, disabled }: PrimaryButtonProps) {
+  const blocked = disabled || loading;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={blocked}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: blocked, busy: loading }}
+      style={({ pressed }) => [styles.primary, (pressed || blocked) && styles.pressed]}
+    >
+      {loading ? <ActivityIndicator color={colors.black} /> : <Text style={styles.primaryText}>{label}</Text>}
+    </Pressable>
+  );
+}
+
+// Carregamento / erro de rede com opção de tentar de novo.
+export function LoadState({ loading, error, onRetry }: { loading: boolean; error: string | null; onRetry: () => void }) {
+  if (error) {
+    return (
+      <View style={styles.section}>
+        <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>
+        <Pressable onPress={onRetry} accessibilityRole="button" style={styles.link}>
+          <Text style={styles.retry}>Tentar novamente</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  if (loading) {
+    return (
+      <View style={styles.section}>
+        <ActivityIndicator color={colors.health.light} />
+      </View>
+    );
+  }
+  return null;
 }

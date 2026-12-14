@@ -88,6 +88,52 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 14
   },
+  field: {
+    flex: 1,
+    gap: 6
+  },
+  fieldLabel: {
+    color: colors.gray[300],
+    fontFamily: fonts.medium,
+    fontSize: 13
+  },
+  input: {
+    height: 48,
+    paddingHorizontal: 16,
+    color: colors.white,
+    fontFamily: fonts.regular,
+    borderRadius: 18,
+    backgroundColor: colors.onyx,
+    borderWidth: 1,
+    borderColor: colors.gray[800],
+  },
+  primary: {
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+    backgroundColor: colors.health.light,
+  },
+  primaryText: {
+    color: colors.black,
+    fontFamily: fonts.semibold
+  },
+  error: {
+    color: colors.red[300],
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    textAlign: 'center'
+  },
+  caption: {
+    color: colors.gray[300],
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    textAlign: 'center'
+  },
+  retry: {
+    color: colors.health.light,
+    fontFamily: fonts.medium
+  },
   link: {
     alignSelf: 'center',
     marginTop: 28,

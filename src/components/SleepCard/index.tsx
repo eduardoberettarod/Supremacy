@@ -1,9 +1,16 @@
 import React, { memo } from 'react';
 import { Text, View } from 'react-native';
 import HealthCard from '@/components/HealthCard';
+import { formatDuration } from '@/utils/sleep';
 import { styles } from './style';
 
-type Props = { bedtime: string; wakeTime: string }; // "HH:MM"
+type Props = {
+  bedtime: string | null; // "HH:MM"
+  wakeTime: string | null; // "HH:MM"
+  durationMinutes: number | null;
+  loading?: boolean;
+  onPress?: () => void;
+};
 
 // Janela exibida na linha do tempo: das 20h às 12h.
 const WINDOW_START = 20 * 60;
@@ -16,28 +23,37 @@ const toMinutes = (time: string) => {
 };
 
 // Linha da noite: mostra quando a pessoa dormiu e acordou.
-function SleepCard({ bedtime, wakeTime }: Props) {
-  const start = toMinutes(bedtime);
-  const duration = (toMinutes(wakeTime) - start + DAY) % DAY;
-  const offset = (start - WINDOW_START + DAY) % DAY;
-  const left = Math.min(offset, WINDOW);
-  const width = Math.min(duration, WINDOW - left);
+function SleepCard({ bedtime, wakeTime, durationMinutes, loading, onPress }: Props) {
+  const hasRecord = bedtime !== null && wakeTime !== null && durationMinutes !== null;
 
-  const value = `${Math.floor(duration / 60)}h${String(duration % 60).padStart(2, '0')}`;
+  let left = 0;
+  let width = 0;
+  if (hasRecord) {
+    const offset = (toMinutes(bedtime) - WINDOW_START + DAY) % DAY;
+    left = Math.min(offset, WINDOW);
+    width = Math.min(durationMinutes, WINDOW - left);
+  }
 
   return (
-    <HealthCard title="Sono" value={value} caption="Última noite">
+    <HealthCard
+      title="Sono"
+      value={hasRecord ? formatDuration(durationMinutes) : '—'}
+      caption={hasRecord ? 'Última noite' : loading ? 'Carregando…' : 'Toque para registrar'}
+      onPress={onPress}
+    >
       <View style={styles.track}>
-        <View
-          style={[
-            styles.sleep,
-            { left: `${(left / WINDOW) * 100}%`, width: `${(width / WINDOW) * 100}%` },
-          ]}
-        />
+        {hasRecord && (
+          <View
+            style={[
+              styles.sleep,
+              { left: `${(left / WINDOW) * 100}%`, width: `${(width / WINDOW) * 100}%` },
+            ]}
+          />
+        )}
       </View>
       <View style={styles.times}>
-        <Text style={styles.time}>{bedtime}</Text>
-        <Text style={styles.time}>{wakeTime}</Text>
+        <Text style={styles.time}>{bedtime ?? '—'}</Text>
+        <Text style={styles.time}>{wakeTime ?? '—'}</Text>
       </View>
     </HealthCard>
   );

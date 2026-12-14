@@ -1,8 +1,10 @@
 import React, { memo, useCallback, useState } from 'react';
 import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Chip, DetailPage, GoalStepper } from '@/components/HealthDetail';
+import { Chip, DetailPage, GoalStepper, LoadState } from '@/components/HealthDetail';
 import { styles as ui } from '@/components/HealthDetail/style';
+import { useHydration } from '@/hooks/useHydration';
+import { MAX_GOAL_ML, MIN_GOAL_ML } from '@/services/hydrationService';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatNumber } from '@/utils/formatNumber';
@@ -50,17 +52,27 @@ const CustomAmount = memo(function CustomAmount({ onAdd }: { onAdd: (ml: number)
 });
 
 export default function HydrationScreen() {
-  const [consumed, setConsumed] = useState(1000);
-  const [goal, setGoal] = useState(2000);
-  const add = useCallback((ml: number) => setConsumed((c) => c + ml), []);
+  const { day, loading, error, add: addWater, setGoal, reset, reload } = useHydration();
+  const add = useCallback((ml: number) => { void addWater(ml); }, [addWater]);
+  const changeGoal = useCallback((ml: number) => { void setGoal(ml); }, [setGoal]);
 
+  if (!day) {
+    return (
+      <DetailPage>
+        <LoadState loading={loading} error={error} onRetry={reload} />
+      </DetailPage>
+    );
+  }
+
+  const consumed = day.consumedMl;
+  const goal = day.goalMl;
   const percent = Math.round((consumed / goal) * 100);
   const remaining = goal - consumed;
 
   const confirmReset = () =>
     Alert.alert('Zerar o dia?', 'O consumo de hoje voltará a 0 ml. A meta não muda.', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Zerar', style: 'destructive', onPress: () => setConsumed(0) },
+      { text: 'Zerar', style: 'destructive', onPress: () => { void reset(); } },
     ]);
 
   return (
@@ -90,8 +102,10 @@ export default function HydrationScreen() {
 
       <View style={ui.section}>
         <Text style={ui.sectionTitle}>Meta diária</Text>
-        <GoalStepper value={goal} unit="ml" step={250} min={500} max={6000} onChange={setGoal} />
+        <GoalStepper value={goal} unit="ml" step={250} min={MIN_GOAL_ML} max={MAX_GOAL_ML} onChange={changeGoal} />
       </View>
+
+      {!!error && <Text style={ui.error} accessibilityLiveRegion="polite">{error}</Text>}
 
       <Pressable onPress={confirmReset} disabled={consumed === 0} style={[ui.link, consumed === 0 && ui.pressed]} accessibilityRole="button">
         <Text style={local.reset}>Zerar o dia</Text>
