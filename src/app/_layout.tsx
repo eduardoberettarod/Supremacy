@@ -1,6 +1,6 @@
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
-import { Stack, usePathname } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -50,8 +50,9 @@ export default function Layout() {
 
 function AuthenticatedLayout() {
   const pathname = usePathname();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { session, loading, signOut } = useAuth();
+  const { session, loading } = useAuth();
 
   if (loading) {
     return (
@@ -62,15 +63,6 @@ function AuthenticatedLayout() {
   }
 
   if (!session) return <AuthScreen />;
-
-  const handleSignOut = () => {
-    void signOut().catch((signOutError: unknown) => {
-      Alert.alert(
-        "Não foi possível sair",
-        signOutError instanceof Error ? signOutError.message : String(signOutError),
-      );
-    });
-  };
 
   const isModuleIndex = MODULES.some(
     (page) => page.routeSegment && pathname === `/screens/${page.routeSegment}`,
@@ -88,12 +80,16 @@ function AuthenticatedLayout() {
       )}
       {isModuleIndex && (
         <Pressable
-          onPress={handleSignOut}
+          onPress={() => router.push("/profile")}
           accessibilityRole="button"
-          accessibilityLabel="Sair da conta"
-          style={[layoutStyles.signOut, { top: insets.top + 10 }]}
+          accessibilityLabel="Abrir perfil"
+          style={({ pressed }) => [
+            layoutStyles.profile,
+            { top: insets.top + 10 },
+            pressed && layoutStyles.profilePressed,
+          ]}
         >
-          <MaterialCommunityIcons name="logout" size={20} color={colors.white} />
+          <MaterialCommunityIcons name="account-outline" size={22} color={colors.white} />
         </Pressable>
       )}
     </View>
@@ -107,16 +103,21 @@ const layoutStyles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.black,
   },
-  signOut: {
+  profile: {
     position: "absolute",
     right: 16,
     zIndex: 1001,
     elevation: 13,
-    width: 48,
-    height: 48,
+    width: 50,
+    height: 50,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
-    backgroundColor: colors.gray[900],
+    borderRadius: 32,
+    borderWidth: 1,
+    borderColor: colors.surface.borderStrong,
+    backgroundColor: colors.surface.card,
+  },
+  profilePressed: {
+    opacity: 0.6,
   },
 });
