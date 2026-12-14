@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: 44,
     borderWidth: 1,
-    borderColor: colors.gray[700]
+    borderColor: colors.surface.borderStrong
   },
   blur: {
     justifyContent: 'center',

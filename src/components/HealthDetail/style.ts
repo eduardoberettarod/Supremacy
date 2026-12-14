@@ -8,21 +8,21 @@ export const styles = StyleSheet.create({
   title: { color: colors.white, fontFamily: fonts.semibold, fontSize: 22 },
   value: { color: colors.white, fontFamily: fonts.black, fontSize: 44, fontVariant: ['tabular-nums'] },
   muted: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13 },
-  badge: { color: colors.health.light, backgroundColor: colors.health.dark, fontFamily: fonts.medium, fontSize: 12, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
+  badge: { color: colors.health.light, backgroundColor: colors.health.dark, fontFamily: fonts.medium, fontSize: 12, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   page: {
     flex: 1
   },
   content: { marginTop: 16, gap: 12 },
-  card: { padding: 18, gap: 12, borderRadius: 20, backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[900] },
+  card: { padding: 18, gap: 12, borderRadius: 20, backgroundColor: colors.surface.card, borderWidth: 1, borderColor: colors.surface.border },
   section: { marginTop: 12, gap: 10 },
   sectionTitle: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   row: {
     flexDirection: 'row',
     gap: 6
   },
-  chip: { flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 14, backgroundColor: colors.gray[900] },
-  chipSelected: { backgroundColor: colors.health.dark },
+  chip: { flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 14, backgroundColor: colors.surface.card, borderWidth: 1, borderColor: colors.surface.border },
+  chipSelected: { backgroundColor: colors.health.dark, borderColor: colors.health.medium },
   chipText: {
     color: colors.gray[300],
     fontFamily: fonts.medium,
@@ -56,9 +56,9 @@ export const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.onyx,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: colors.gray[700],
+    borderColor: colors.surface.borderStrong,
   },
   goal: {
     color: colors.white,
@@ -85,15 +85,15 @@ export const styles = StyleSheet.create({
     color: colors.white,
     fontFamily: fonts.regular,
     borderRadius: 18,
-    backgroundColor: colors.onyx,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: colors.gray[800],
+    borderColor: colors.surface.borderStrong,
   },
   primary: {
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 18,
+    borderRadius: 24,
     backgroundColor: colors.health.light,
   },
   primaryText: {

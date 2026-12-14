@@ -14,7 +14,7 @@ export default function Bars({ items, compact }: { items: Bar[]; compact?: boole
       {items.map((item, index) => (
         <View key={item.key} style={local.column} accessible accessibilityLabel={`${item.key}: ${item.text}`}>
           {!compact && <Text style={local.text} numberOfLines={1} adjustsFontSizeToFit>{item.text}</Text>}
-          <View style={[local.bar, { height: Math.max(3, (item.value / max) * 96), backgroundColor: index === items.length - 1 ? colors.health.medium : colors.gray[800] }]} />
+          <View style={[local.bar, { height: Math.max(3, (item.value / max) * 96), backgroundColor: index === items.length - 1 ? colors.health.medium : colors.surface.borderStrong }]} />
           {!compact && <Text style={local.text}>{item.label}</Text>}
         </View>
       ))}

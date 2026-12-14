@@ -124,7 +124,15 @@ export default function BodyScreen() {
             <Text style={ui.sectionTitle}>Medidas corporais</Text>
             <View style={local.list}>
               {OPTIONAL_FIELDS.map(({ key, label }, index) => (
-                <View key={key} style={[local.line, index > 0 && local.divider]}>
+                <View
+                  key={key}
+                  style={[
+                    local.line,
+                    index > 0 && local.divider,
+                    index === 0 && local.firstLine,
+                    index === OPTIONAL_FIELDS.length - 1 && local.lastLine,
+                  ]}
+                >
                   <Text style={local.label}>{label}</Text>
                   <TextInput value={form[key]} onChangeText={change(key)} keyboardType="decimal-pad" maxLength={6}
                     placeholder="–" placeholderTextColor={colors.gray[500]} accessibilityLabel={`${label} em centímetros`} style={local.input} />
@@ -146,9 +154,11 @@ export default function BodyScreen() {
 }
 
 const local = StyleSheet.create({
-  list: { borderRadius: 20, backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[900], paddingHorizontal: 16 },
+  list: { borderRadius: 20, backgroundColor: colors.surface.card, borderWidth: 1, borderColor: colors.surface.border, paddingHorizontal: 16, paddingVertical: 12},
   line: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  divider: { borderTopWidth: 1, borderColor: colors.gray[900] },
+  firstLine: { paddingTop: 0 },
+  lastLine: { paddingBottom: 0 },
+  divider: { borderTopWidth: 1, borderColor: colors.surface.border },
   label: { flex: 1, color: colors.white, fontFamily: fonts.regular, fontSize: 15 },
-  input: { width: 80, height: 36, paddingVertical: 0, paddingHorizontal: 10, textAlign: 'right', borderRadius: 10, backgroundColor: colors.gray[900], color: colors.white, fontFamily: fonts.medium },
+  input: { width: 80, height: 36, paddingVertical: 0, paddingHorizontal: 10, textAlign: 'right', borderRadius: 10, backgroundColor: colors.surface.raised, color: colors.white, fontFamily: fonts.medium },
 });

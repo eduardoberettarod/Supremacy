@@ -149,7 +149,7 @@ export default function StepsScreen() {
 }
 
 const local = StyleSheet.create({
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.gray[900], overflow: 'hidden' },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.surface.raised, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.health.medium },
   caption: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13 },
   link: { color: colors.health.light, fontFamily: fonts.medium },

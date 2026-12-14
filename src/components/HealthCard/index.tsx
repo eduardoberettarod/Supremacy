@@ -25,7 +25,7 @@ export default function HealthCard({ title, value, unit, caption, captionStyle, 
     <MediumCard onPress={onPress}>
       <View style={styles.header}>
         <Text style={styles.title} numberOfLines={1}>{title}</Text>
-        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[700]} />
+        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[600]} />
       </View>
 
       <View style={styles.valueRow}>

@@ -184,8 +184,8 @@ const styles = StyleSheet.create({
     padding: 24,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.gray[800],
-    backgroundColor: colors.black,
+    borderColor: colors.surface.border,
+    backgroundColor: colors.surface.card,
   },
   tabs: {
     flexDirection: 'row',
@@ -193,8 +193,8 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: colors.gray[800],
-    backgroundColor: colors.onyx,
+    borderColor: colors.surface.border,
+    backgroundColor: colors.black,
   },
   tab: {
     flex: 1,
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.gray[800],
-    backgroundColor: colors.gray[900],
+    borderColor: colors.surface.borderStrong,
+    backgroundColor: colors.black,
   },
   input: {
     flex: 1,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingTop: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.gray[800],
+    borderTopColor: colors.surface.border,
   },
   footerLabel: {
     color: colors.gray[300],

@@ -115,14 +115,14 @@ export default function HydrationScreen() {
 }
 
 const local = StyleSheet.create({
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.gray[900], overflow: 'hidden' },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.surface.raised, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.health.medium },
   custom: { gap: 6 },
   input: {
     flex: 1, color: colors.white, fontFamily: fonts.regular, paddingHorizontal: 16, borderRadius: 18,
-    backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[800],
+    backgroundColor: colors.surface.card, borderWidth: 1, borderColor: colors.surface.borderStrong,
   },
-  add: { justifyContent: 'center', paddingHorizontal: 18, height: 48, borderRadius: 18, backgroundColor: colors.health.light },
+  add: { justifyContent: 'center', paddingHorizontal: 18, height: 48, borderRadius: 24, backgroundColor: colors.health.light },
   addText: { color: colors.black, fontFamily: fonts.semibold },
   error: { color: colors.red[300], fontSize: 13 },
   reset: { color: colors.red[300], fontFamily: fonts.medium },

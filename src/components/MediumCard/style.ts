@@ -3,9 +3,9 @@ import { colors } from '@/theme/colors'
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.onyx,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: colors.gray[800],
+    borderColor: colors.surface.border,
     borderRadius: 24,
     overflow: 'hidden',
     padding: 16,

@@ -156,7 +156,7 @@ const SleepRow = memo(function SleepRow({ record, onEdit, onDelete }: RowProps) 
         accessibilityLabel="Excluir registro"
         style={({ pressed }) => pressed && ui.pressed}
       >
-        <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.red[300]} />
+        <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.red[300]} />
       </Pressable>
     </Pressable>
   );
@@ -269,19 +269,19 @@ export default function SleepScreen() {
 }
 
 const local = StyleSheet.create({
-  times: { flexDirection: 'row', paddingTop: 12, borderTopWidth: 1, borderColor: colors.gray[900] },
+  times: { flexDirection: 'row', paddingTop: 12, borderTopWidth: 1, borderColor: colors.surface.border },
   time: { color: colors.white, fontFamily: fonts.semibold, fontSize: 17 },
-  stat: { flex: 1, gap: 4, padding: 12, borderRadius: 16, backgroundColor: colors.onyx },
+  stat: { flex: 1, gap: 4, padding: 12, borderRadius: 16, backgroundColor: colors.surface.raised },
   form: { gap: 12, flex: 1 },
   caption: { color: colors.gray[300], fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
   date: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   cancel: { color: colors.gray[300], fontFamily: fonts.medium },
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18,
-    backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[800],
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18, borderRadius: 20,
+    backgroundColor: colors.surface.card, borderWidth: 1, borderColor: colors.surface.border,
   },
   rowInfo: { flex: 1, gap: 2 },
-  rowCaption: { color: colors.gray[300], fontFamily: fonts.regular, fontSize: 13 },
+  rowCaption: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13 },
   rowTitle: { color: colors.white, fontFamily: fonts.semibold, fontSize: 15 },
-  rowValue: { color: colors.health.light, fontFamily: fonts.black, fontSize: 18 },
+  rowValue: { color: colors.white, fontFamily: fonts.semibold, fontSize: 17 },
 });
