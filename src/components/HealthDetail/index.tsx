@@ -3,8 +3,10 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import type { KeyboardTypeOptions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useRouter } from 'expo-router';
 
 import Scroll from '@/components/Scroll';
+import BackButton from '@/components/BackButton';
 import { colors } from '@/theme/colors';
 import { formatNumber } from '@/utils/formatNumber';
 import { styles } from './style';
@@ -27,10 +29,17 @@ const Glow = memo(function Glow() {
 });
 
 export function DetailPage({ children }: { children: ReactNode }) {
+  const router = useRouter();
+
   return (
     <View style={styles.page}>
       <Glow />
       <Scroll>
+        <BackButton
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+        />
         <View style={styles.content}>{children}</View>
       </Scroll>
     </View>

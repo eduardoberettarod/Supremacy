@@ -3,9 +3,11 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
 export const styles = StyleSheet.create({
-  title: { flexShrink: 1 },
-  visual: { flex: 1, justifyContent: 'center', paddingHorizontal: 6 },
-  footer: { padding: 6 },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
-  unit: { fontFamily: fonts.black, fontSize: 18, color: colors.white },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.gray[300] },
+  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 20 },
+  value: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 34, color: colors.white },
+  unit: { fontFamily: fonts.medium, fontSize: 15, color: colors.gray[400] },
+  caption: { fontFamily: fonts.regular, fontSize: 13, color: colors.gray[400], marginTop: 2 },
+  progress: { marginTop: 12 },
 });

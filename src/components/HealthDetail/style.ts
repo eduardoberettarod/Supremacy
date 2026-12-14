@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     flex: 1
   },
   content: {
-    marginTop: 72
+    marginTop: 20
   },
   card: {
     overflow: 'hidden',

@@ -5,12 +5,11 @@ export const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.onyx,
     borderWidth: 1,
-    borderColor: colors.gray[700],
-    borderRadius: 36,
+    borderColor: colors.gray[800],
+    borderRadius: 24,
     overflow: 'hidden',
-    padding: 14,
-    paddingHorizontal: 16,
+    padding: 16,
     flex: 1,
-    minHeight: 230
+    minHeight: 140,
   }
 });

@@ -1,10 +1,10 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import type { StyleProp, TextStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import MediumCard from '@/components/MediumCard';
-import { styles as health } from '@/app/screens/health/styles';
+import ProgressBar from '@/components/ProgressBar';
 import { colors } from '@/theme/colors';
 import { styles } from './style';
 
@@ -14,30 +14,27 @@ type Props = {
   unit?: string;
   caption: string;
   captionStyle?: StyleProp<TextStyle>;
-  children: ReactNode; // representação visual própria de cada card
+  progress?: number; // 0–1; sem valor, o card não mostra barra
   onPress?: () => void;
 };
 
-// Moldura comum: mesmo cabeçalho, número grande e legenda do card de Hidratação.
-export default function HealthCard({ title, value, unit, caption, captionStyle, children, onPress }: Props) {
+// Moldura comum dos cards de saúde: título, valor principal, uma linha de apoio
+// e, só quando faz sentido, uma única barra de progresso.
+export default function HealthCard({ title, value, unit, caption, captionStyle, progress, onPress }: Props) {
   return (
     <MediumCard onPress={onPress}>
-      <View style={health.headerCard}>
-        <Text style={[health.titleCard, styles.title]} numberOfLines={1} adjustsFontSizeToFit>
-          {title}
-        </Text>
-        <MaterialCommunityIcons name="chevron-right" size={24} color={colors.gray[700]} />
+      <View style={styles.header}>
+        <Text style={styles.title} numberOfLines={1}>{title}</Text>
+        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[700]} />
       </View>
 
-      <View style={styles.visual}>{children}</View>
-
-      <View style={styles.footer}>
-        <View style={styles.valueRow}>
-          <Text style={health.percentage} numberOfLines={1}>{value}</Text>
-          {unit && <Text style={styles.unit}>{unit}</Text>}
-        </View>
-        <Text style={[health.Cardlabel, captionStyle]}>{caption}</Text>
+      <View style={styles.valueRow}>
+        <Text style={styles.value} numberOfLines={1}>{value}</Text>
+        {unit && <Text style={styles.unit}>{unit}</Text>}
       </View>
+      <Text style={[styles.caption, captionStyle]}>{caption}</Text>
+
+      {progress !== undefined && <ProgressBar progress={progress} style={styles.progress} />}
     </MediumCard>
   );
 }

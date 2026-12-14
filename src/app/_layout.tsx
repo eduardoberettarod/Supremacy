@@ -1,6 +1,6 @@
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
 
-import { Stack, usePathname, useRouter } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import { useFonts } from "expo-font";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +17,6 @@ import {
 import { colors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { ModuleSwitcher } from "@/components/ModuleSwitcher";
-import BackButton from "@/components/BackButton";
 import AuthScreen from "@/components/AuthScreen";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { MODULES } from "@/navigation/pages";
@@ -51,7 +50,6 @@ export default function Layout() {
 
 function AuthenticatedLayout() {
   const pathname = usePathname();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session, loading, signOut } = useAuth();
 
@@ -74,6 +72,10 @@ function AuthenticatedLayout() {
     });
   };
 
+  const isModuleIndex = MODULES.some(
+    (page) => page.routeSegment && pathname === `/screens/${page.routeSegment}`,
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
       <Stack screenOptions={{
@@ -81,31 +83,19 @@ function AuthenticatedLayout() {
         statusBarHidden: true,
         contentStyle: { backgroundColor: colors.black }
       }} />
-      {(pathname === "/" || MODULES.some((page) => page.routeSegment && pathname === `/screens/${page.routeSegment}`)) && (
+      {(pathname === "/" || isModuleIndex) && (
         <ModuleSwitcher />
       )}
-      {pathname.startsWith("/screens/") && pathname.split("/").filter(Boolean).length > 2 && (
-        <View
-          pointerEvents="box-none"
-          style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 12 }]}
+      {isModuleIndex && (
+        <Pressable
+          onPress={handleSignOut}
+          accessibilityRole="button"
+          accessibilityLabel="Sair da conta"
+          style={[layoutStyles.signOut, { top: insets.top + 10 }]}
         >
-          <View style={{ position: "absolute", top: insets.top + 10, left: 16 }}>
-            <BackButton
-              onPress={() => router.back()}
-              accessibilityRole="button"
-              accessibilityLabel="Voltar"
-            />
-          </View>
-        </View>
+          <MaterialCommunityIcons name="logout" size={20} color={colors.white} />
+        </Pressable>
       )}
-      <Pressable
-        onPress={handleSignOut}
-        accessibilityRole="button"
-        accessibilityLabel="Sair da conta"
-        style={[layoutStyles.signOut, { top: insets.top + 10 }]}
-      >
-        <MaterialCommunityIcons name="logout" size={20} color={colors.white} />
-      </Pressable>
     </View>
   );
 }

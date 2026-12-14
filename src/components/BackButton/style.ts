@@ -3,6 +3,7 @@ import { colors } from '@/theme/colors'
 
 export const styles = StyleSheet.create({
   button: {
+    alignSelf: 'flex-start',
     overflow: 'hidden',
     borderRadius: 44,
     borderWidth: 1,

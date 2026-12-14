@@ -1,12 +1,21 @@
-import { Pressable, PressableProps } from 'react-native'
+import { TouchableOpacity, TouchableOpacityProps } from 'react-native'
 import React, { ReactNode } from 'react'
 import { styles } from './style';
 
 
-export default function MediumCard({ children, ...rest }: { children?: ReactNode } & PressableProps) {
+export default function MediumCard({
+  children,
+  style,
+  activeOpacity = 0.8,
+  ...rest
+}: { children?: ReactNode } & TouchableOpacityProps) {
   return (
-    <Pressable style={styles.container} {...rest}>
+    <TouchableOpacity
+      {...rest}
+      activeOpacity={activeOpacity}
+      style={[styles.container, style]}
+    >
       {children}
-    </Pressable>
+    </TouchableOpacity>
   )
 }
