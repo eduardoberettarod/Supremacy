@@ -1,9 +1,8 @@
 import React, { memo, useCallback } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 
 import { Chip, DetailPage, GoalStepper } from '@/components/HealthDetail';
-import WeeklyStepsChart from '@/components/HealthDetail/WeeklyStepsChart';
+import Bars from '@/components/HealthDetail/Bars';
 import { styles as ui } from '@/components/HealthDetail/style';
 import { useStepsToday } from '@/hooks/useStepsToday';
 import { colors } from '@/theme/colors';
@@ -11,29 +10,7 @@ import { fonts } from '@/theme/fonts';
 import { formatNumber } from '@/utils/formatNumber';
 
 const GOALS = [6000, 8000, 10000, 12000];
-const SIZE = 220;
-const STROKE = 18;
-const RADIUS = (SIZE - STROKE) / 2;
-const LENGTH = 2 * Math.PI * RADIUS;
-
-const Donut = memo(function Donut({ progress }: { progress: number }) {
-  const circle = { cx: SIZE / 2, cy: SIZE / 2, r: RADIUS, strokeWidth: STROKE, fill: 'none' };
-  return (
-    <Svg width={SIZE} height={SIZE}>
-      <Circle {...circle} stroke={colors.gray[900]} />
-      {progress > 0 && (
-        <Circle
-          {...circle}
-          stroke={colors.health.medium}
-          strokeLinecap={progress < 1 ? 'round' : 'butt'}
-          strokeDasharray={[LENGTH, LENGTH]}
-          strokeDashoffset={LENGTH * (1 - progress)}
-          transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
-        />
-      )}
-    </Svg>
-  );
-});
+const weekday = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
 
 export default function StepsScreen() {
   const {
@@ -102,25 +79,21 @@ export default function StepsScreen() {
   const canRequestPermission = steps.status === 'permission-required' || steps.status === 'permission-denied';
 
   return (
-    <DetailPage>
-      <View style={[ui.card, local.card]}>
-        <View>
-          <Donut progress={progress} />
-          <View style={local.center}>
-            <Text style={local.value}>{hasTodaySteps ? formatNumber(todaySteps) : '—'}</Text>
-            <Text style={local.caption}>
-              de {isGoalLoading ? '…' : formatNumber(goal)} passos
-            </Text>
-          </View>
+    <DetailPage title="Passos">
+      <View style={ui.card}>
+        <Text style={ui.muted}>Hoje</Text>
+        <Text style={ui.value}>{hasTodaySteps ? formatNumber(todaySteps) : '—'}</Text>
+        <View style={local.track}>
+          <View style={[local.fill, { width: `${progress * 100}%` }]} />
         </View>
-        <Text style={ui.sectionTitle}>{progressLabel}</Text>
+        <Text style={ui.muted}>Meta: {isGoalLoading ? '…' : formatNumber(goal)} passos. {progressLabel}</Text>
         {steps.status === 'loading' && <ActivityIndicator color={colors.health.light} />}
       </View>
 
       <View style={ui.section}>
         <Text style={ui.sectionTitle}>Últimos 7 dias</Text>
         {week.length === 7 ? (
-          <WeeklyStepsChart days={week} />
+          <Bars items={week.map((d) => ({ key: d.date, label: weekday(d.date), value: d.steps, text: formatNumber(d.steps) }))} />
         ) : (
           <Text style={local.caption}>
             {steps.status === 'loading' ? 'Carregando histórico…' : 'Histórico temporariamente indisponível'}
@@ -153,7 +126,7 @@ export default function StepsScreen() {
         {isGoalLoading ? (
           <Text style={local.caption}>Carregando meta salva…</Text>
         ) : (
-          <>
+          <View style={ui.card}>
             <View style={ui.row}>
               {GOALS.map((g) => (
                 <Chip key={g} label={formatNumber(g)} selected={g === goal} onPress={() => updateGoal(g)} />
@@ -166,9 +139,8 @@ export default function StepsScreen() {
               min={2000}
               max={30000}
               onChange={updateGoal}
-              buttonsBelow
             />
-          </>
+          </View>
         )}
         {goalError && <Text style={local.error}>Não foi possível carregar a meta salva: {goalError}</Text>}
       </View>
@@ -177,9 +149,8 @@ export default function StepsScreen() {
 }
 
 const local = StyleSheet.create({
-  card: { alignItems: 'center', gap: 14 },
-  center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  value: { color: colors.white, fontFamily: fonts.black, fontSize: 40 },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.gray[900], overflow: 'hidden' },
+  fill: { height: 6, backgroundColor: colors.health.medium },
   caption: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13 },
   link: { color: colors.health.light, fontFamily: fonts.medium },
   error: { color: colors.red[300], fontFamily: fonts.regular, fontSize: 13 },

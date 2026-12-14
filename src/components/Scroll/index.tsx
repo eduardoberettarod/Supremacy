@@ -29,7 +29,7 @@ export default function Scroll({
   const paddingBottom = nav
     ? NAVBAR_HEIGHT + bottomInset
     : includeBottomInset
-      ? bottomInset + 150
+      ? bottomInset + 24
       : 50;
 
   return (

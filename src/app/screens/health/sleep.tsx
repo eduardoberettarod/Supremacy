@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { Chip, DetailPage, Field, LoadState, PrimaryButton } from '@/components/HealthDetail';
 import { styles as ui } from '@/components/HealthDetail/style';
+import Bars from '@/components/HealthDetail/Bars';
 import { useSleepRecords } from '@/hooks/useSleepRecords';
 import { HISTORY_DAYS } from '@/services/sleepService';
 import type { SleepInput, SleepRecord } from '@/services/sleepService';
@@ -25,6 +26,8 @@ import {
   SLEEP_QUALITIES,
 } from '@/utils/sleep';
 import type { SleepQuality } from '@/utils/sleep';
+
+const weekday = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
 
 type FormProps = {
   record?: SleepRecord; // presente = edição
@@ -177,6 +180,14 @@ export default function SleepScreen() {
   }, [visible]);
 
   const last = records[0];
+  const [adding, setAdding] = useState(false);
+  const saveNew = useCallback(async (input: SleepInput) => { await save(input); setAdding(false); }, [save]);
+  const bars = Array.from({ length: period === 'week' ? 7 : HISTORY_DAYS }, (_, i, ) => {
+    const key = localDateKeyDaysAgo((period === 'week' ? 6 : HISTORY_DAYS - 1) - i);
+    const value = visible.filter((r) => r.sleepDate === key).reduce((sum, r) => sum + r.durationMinutes, 0);
+    return { key, label: weekday(key), value, text: value ? formatDuration(value) : '–' };
+  });
+  const best = Math.max(0, ...visible.map((r) => r.durationMinutes));
 
   const stopEditing = useCallback(() => setEditingId(null), []);
 
@@ -196,17 +207,25 @@ export default function SleepScreen() {
   }, [remove]);
 
   return (
-    <DetailPage>
-      <View style={[ui.card, local.card]}>
-        <Text style={ui.sectionTitle}>Última noite</Text>
-        <View>
-          <Text style={local.value}>{last ? formatDuration(last.durationMinutes) : '—'}</Text>
-          <Text style={local.cardCaption}>
-            {last
-              ? `${formatClock(last.sleepStart)} → ${formatClock(last.sleepEnd)}${last.quality ? ` · ${capitalize(last.quality)}` : ''}`
-              : loaded ? 'Nenhum registro ainda' : 'Carregando…'}
-          </Text>
+    <DetailPage title="Sono">
+      <View style={ui.card}>
+        <Text style={ui.muted}>{last ? `Último registro, ${formatLocalDateLabel(last.sleepDate)}` : loaded ? 'Nenhum registro ainda' : 'Carregando…'}</Text>
+        <View style={ui.inline}>
+          <Text style={ui.value}>{last ? formatDuration(last.durationMinutes) : '—'}</Text>
+          {!!last?.quality && <Text style={ui.badge}>{capitalize(last.quality)}</Text>}
         </View>
+        {last && (
+          <View style={local.times}>
+            {([['Dormiu', last.sleepStart], ['Acordou', last.sleepEnd]] as const).map(([label, time]) => (
+              <View key={label} style={local.rowInfo}>
+                <Text style={ui.muted}>{label}</Text>
+                <Text style={local.time}>{formatClock(time)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {loaded && <Chip label={adding ? 'Fechar' : 'Registrar noite'} onPress={() => setAdding((v) => !v)} />}
+        {adding && <View style={ui.inline}><SleepForm onSubmit={saveNew} /></View>}
       </View>
 
       {!loaded ? (
@@ -214,21 +233,24 @@ export default function SleepScreen() {
       ) : (
         <>
           <View style={ui.section}>
-            <Text style={ui.sectionTitle}>Registrar noite</Text>
-            <SleepForm onSubmit={save} />
-          </View>
-
-          <View style={ui.section}>
-            <Text style={ui.sectionTitle}>Histórico</Text>
+            <Text style={ui.sectionTitle}>Histórico de duração</Text>
             <View style={ui.row}>
               <Chip label="Semana" selected={period === 'week'} onPress={() => setPeriod('week')} />
               <Chip label="Mês" selected={period === 'month'} onPress={() => setPeriod('month')} />
             </View>
-            <Text style={local.caption}>
-              {stats
-                ? `Média de ${formatDuration(stats.average)} · ${stats.nights} ${stats.nights === 1 ? 'noite registrada' : 'noites registradas'}`
-                : `Sem registros ${period === 'week' ? 'nos últimos 7 dias' : 'nos últimos 30 dias'}`}
-            </Text>
+            <View style={ui.row}>
+              {[
+                ['Média', stats ? formatDuration(stats.average) : '—'],
+                ['Melhor noite', best ? formatDuration(best) : '—'],
+                ['Noites', String(stats?.nights ?? 0)],
+              ].map(([label, value]) => (
+                <View key={label} style={local.stat}>
+                  <Text style={ui.muted}>{label}</Text>
+                  <Text style={local.time}>{value}</Text>
+                </View>
+              ))}
+            </View>
+            <Bars items={bars} compact={period === 'month'} />
             {!!error && <Text style={ui.error}>{error}</Text>}
             {visible.map((record) =>
               record.id === editingId ? (
@@ -247,9 +269,9 @@ export default function SleepScreen() {
 }
 
 const local = StyleSheet.create({
-  card: { height: 200, justifyContent: 'space-between' },
-  value: { color: colors.white, fontFamily: fonts.black, fontSize: 44 },
-  cardCaption: { color: colors.gray[200], fontFamily: fonts.regular, fontSize: 15 },
+  times: { flexDirection: 'row', paddingTop: 12, borderTopWidth: 1, borderColor: colors.gray[900] },
+  time: { color: colors.white, fontFamily: fonts.semibold, fontSize: 17 },
+  stat: { flex: 1, gap: 4, padding: 12, borderRadius: 16, backgroundColor: colors.onyx },
   form: { gap: 12, flex: 1 },
   caption: { color: colors.gray[300], fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
   date: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },

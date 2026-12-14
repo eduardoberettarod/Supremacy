@@ -1,8 +1,7 @@
-import React, { memo, ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 
 import Scroll from '@/components/Scroll';
@@ -11,35 +10,23 @@ import { colors } from '@/theme/colors';
 import { formatNumber } from '@/utils/formatNumber';
 import { styles } from './style';
 
-// Glow verde estático: desenhado uma vez, sem animação.
-const Glow = memo(function Glow() {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <RadialGradient id="healthGlow" cx="50%" cy="100%" rx="90%" ry="50%" fx="50%" fy="100%" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={colors.health.medium} stopOpacity={0.32} />
-            <Stop offset="1" stopColor={colors.health.dark} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#healthGlow)" />
-      </Svg>
-    </View>
-  );
-});
-
-export function DetailPage({ children }: { children: ReactNode }) {
+export function DetailPage({ title, children }: { title: string; children: ReactNode }) {
   const router = useRouter();
 
   return (
     <View style={styles.page}>
-      <Glow />
       <Scroll>
+        <View style={styles.header}>
         <BackButton
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="Voltar"
         />
+          <View>
+            <Text style={styles.overline}>Saúde</Text>
+            <Text style={styles.title}>{title}</Text>
+          </View>
+        </View>
         <View style={styles.content}>{children}</View>
       </Scroll>
     </View>

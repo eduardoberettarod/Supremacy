@@ -3,44 +3,26 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
 export const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  overline: { color: colors.health.medium, fontFamily: fonts.medium, fontSize: 12 },
+  title: { color: colors.white, fontFamily: fonts.semibold, fontSize: 22 },
+  value: { color: colors.white, fontFamily: fonts.black, fontSize: 44, fontVariant: ['tabular-nums'] },
+  muted: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13 },
+  badge: { color: colors.health.light, backgroundColor: colors.health.dark, fontFamily: fonts.medium, fontSize: 12, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   page: {
     flex: 1
   },
-  content: {
-    marginTop: 20
-  },
-  card: {
-    overflow: 'hidden',
-    padding: 20,
-  },
-  section: {
-    marginTop: 28,
-    gap: 12
-  },
-  sectionTitle: {
-    marginTop: 12,
-    color: colors.white,
-    fontFamily: fonts.semibold,
-    fontSize: 16,
-    textAlign: 'center'
-  },
+  content: { marginTop: 16, gap: 12 },
+  card: { padding: 18, gap: 12, borderRadius: 20, backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[900] },
+  section: { marginTop: 12, gap: 10 },
+  sectionTitle: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   row: {
     flexDirection: 'row',
     gap: 6
   },
-  chip: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderRadius: 18,
-    backgroundColor: colors.onyx,
-    borderWidth: 1,
-    borderColor: colors.gray[800],
-  },
-  chipSelected: {
-    borderColor: colors.health.medium,
-    backgroundColor: colors.health.dark
-  },
+  chip: { flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 14, backgroundColor: colors.gray[900] },
+  chipSelected: { backgroundColor: colors.health.dark },
   chipText: {
     color: colors.gray[300],
     fontFamily: fonts.medium,
@@ -134,9 +116,5 @@ export const styles = StyleSheet.create({
     color: colors.health.light,
     fontFamily: fonts.medium
   },
-  link: {
-    alignSelf: 'center',
-    marginTop: 28,
-    padding: 8
-  },
+  link: { alignSelf: 'center', marginTop: 8, padding: 8 },
 });

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { DetailPage, Field, LoadState, PrimaryButton } from '@/components/HealthDetail';
 import { styles as ui } from '@/components/HealthDetail/style';
@@ -27,13 +27,6 @@ const OPTIONAL_FIELDS: { key: FieldKey; label: string }[] = [
   { key: 'thighCm', label: 'Coxa' },
   { key: 'calfCm', label: 'Panturrilha' },
 ];
-
-// Pares de campos por linha.
-const OPTIONAL_ROWS = OPTIONAL_FIELDS.reduce<(typeof OPTIONAL_FIELDS)[number][][]>((rows, item, index) => {
-  if (index % 2 === 0) rows.push([item]);
-  else rows[rows.length - 1].push(item);
-  return rows;
-}, []);
 
 const toText = (value: number | null) => (value === null ? '' : String(value).replace('.', ','));
 
@@ -105,13 +98,14 @@ export default function BodyScreen() {
   };
 
   return (
-    <DetailPage>
-      <View style={[ui.card, local.card]}>
-        <Text style={ui.sectionTitle}>IMC</Text>
-        <View>
-          <Text style={local.value}>{bmi !== null ? formatDecimal(bmi, 1) : '—'}</Text>
-          <Text style={local.caption}>{bmi !== null ? bmiCategory(bmi) : 'Informe peso e altura'}</Text>
+    <DetailPage title="Dados corporais">
+      <View style={ui.card}>
+        <Text style={ui.muted}>IMC calculado</Text>
+        <View style={ui.inline}>
+          <Text style={ui.value}>{bmi !== null ? formatDecimal(bmi, 1) : '—'}</Text>
+          {bmi !== null && <Text style={ui.badge}>{bmiCategory(bmi)}</Text>}
         </View>
+        <Text style={ui.muted}>{bmi !== null ? 'Calculado com o peso e a altura informados' : 'Informe peso e altura'}</Text>
       </View>
 
       {!loaded ? (
@@ -119,7 +113,7 @@ export default function BodyScreen() {
       ) : (
         <>
           <View style={ui.section}>
-            <Text style={ui.sectionTitle}>Medidas principais</Text>
+            <Text style={ui.sectionTitle}>Peso e altura</Text>
             <View style={ui.row}>
               <Field label="Peso" suffix="kg" value={form.weightKg} onChangeText={change('weightKg')} placeholder="72,5" maxLength={6} />
               <Field label="Altura" suffix="cm" value={form.heightCm} onChangeText={change('heightCm')} placeholder="177" maxLength={6} />
@@ -127,21 +121,23 @@ export default function BodyScreen() {
           </View>
 
           <View style={ui.section}>
-            <Text style={ui.sectionTitle}>Medidas corporais (opcional)</Text>
-            {OPTIONAL_ROWS.map((row) => (
-              <View key={row[0].key} style={ui.row}>
-                {row.map(({ key, label }) => (
-                  <Field key={key} label={label} suffix="cm" value={form[key]} onChangeText={change(key)} maxLength={6} />
-                ))}
-                {row.length === 1 && <View style={{ flex: 1 }} />}
-              </View>
-            ))}
+            <Text style={ui.sectionTitle}>Medidas corporais</Text>
+            <View style={local.list}>
+              {OPTIONAL_FIELDS.map(({ key, label }, index) => (
+                <View key={key} style={[local.line, index > 0 && local.divider]}>
+                  <Text style={local.label}>{label}</Text>
+                  <TextInput value={form[key]} onChangeText={change(key)} keyboardType="decimal-pad" maxLength={6}
+                    placeholder="–" placeholderTextColor={colors.gray[500]} accessibilityLabel={`${label} em centímetros`} style={local.input} />
+                  <Text style={ui.muted}>cm</Text>
+                </View>
+              ))}
+            </View>
           </View>
 
           <View style={ui.section}>
             {!!formError && <Text style={ui.error} accessibilityLiveRegion="polite">{formError}</Text>}
             {saved && !formError && <Text style={ui.caption} accessibilityLiveRegion="polite">Dados salvos.</Text>}
-            <PrimaryButton label="Salvar" onPress={submit} loading={saving} />
+            <PrimaryButton label="Atualizar dados corporais" onPress={submit} loading={saving} />
           </View>
         </>
       )}
@@ -150,7 +146,9 @@ export default function BodyScreen() {
 }
 
 const local = StyleSheet.create({
-  card: { height: 200, justifyContent: 'space-between' },
-  value: { color: colors.white, fontFamily: fonts.black, fontSize: 44 },
-  caption: { color: colors.gray[200], fontFamily: fonts.regular, fontSize: 15 },
+  list: { borderRadius: 20, backgroundColor: colors.onyx, borderWidth: 1, borderColor: colors.gray[900], paddingHorizontal: 16 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
+  divider: { borderTopWidth: 1, borderColor: colors.gray[900] },
+  label: { flex: 1, color: colors.white, fontFamily: fonts.regular, fontSize: 15 },
+  input: { width: 80, height: 36, paddingVertical: 0, paddingHorizontal: 10, textAlign: 'right', borderRadius: 10, backgroundColor: colors.gray[900], color: colors.white, fontFamily: fonts.medium },
 });

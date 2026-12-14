@@ -58,7 +58,7 @@ export default function HydrationScreen() {
 
   if (!day) {
     return (
-      <DetailPage>
+      <DetailPage title="Hidratação">
         <LoadState loading={loading} error={error} onRetry={reload} />
       </DetailPage>
     );
@@ -76,18 +76,16 @@ export default function HydrationScreen() {
     ]);
 
   return (
-    <DetailPage>
-      <View style={[ui.card, local.water]}>
-        {/* Nível de água estático: só muda quando o consumo ou a meta mudam */}
-        {consumed > 0 && <View style={[local.fill, { height: `${Math.min(100, percent)}%` }]} />}
-        <Text style={ui.sectionTitle}>Hoje · {percent}%</Text>
-        <View>
-          <Text style={local.value}>{formatNumber(consumed)} ml</Text>
-          <Text style={local.caption}>de {formatNumber(goal)} ml</Text>
-          <Text style={local.caption}>
-            {remaining > 0 ? `Faltam ${formatNumber(remaining)} ml` : 'Meta alcançada'}
-          </Text>
+    <DetailPage title="Hidratação">
+      <View style={ui.card}>
+        <Text style={ui.muted}>Consumido hoje</Text>
+        <Text style={ui.value}>{formatNumber(consumed)} ml</Text>
+        <View style={local.track}>
+          <View style={[local.fill, { width: `${Math.min(100, percent)}%` }]} />
         </View>
+        <Text style={ui.muted}>
+          {percent}% de {formatNumber(goal)} ml. {remaining > 0 ? `Faltam ${formatNumber(remaining)} ml` : 'Meta alcançada'}
+        </Text>
       </View>
 
       <View style={ui.section}>
@@ -102,7 +100,9 @@ export default function HydrationScreen() {
 
       <View style={ui.section}>
         <Text style={ui.sectionTitle}>Meta diária</Text>
+        <View style={ui.card}>
         <GoalStepper value={goal} unit="ml" step={250} min={MIN_GOAL_ML} max={MAX_GOAL_ML} onChange={changeGoal} />
+        </View>
       </View>
 
       {!!error && <Text style={ui.error} accessibilityLiveRegion="polite">{error}</Text>}
@@ -115,13 +115,8 @@ export default function HydrationScreen() {
 }
 
 const local = StyleSheet.create({
-  water: { height: 240, justifyContent: 'space-between' },
-  fill: {
-    position: 'absolute', left: 0, right: 0, bottom: 0,
-    backgroundColor: colors.sky[900], borderTopWidth: 3, borderTopColor: colors.sky[400],
-  },
-  value: { color: colors.white, fontFamily: fonts.black, fontSize: 44 },
-  caption: { color: colors.gray[200], fontFamily: fonts.regular, fontSize: 15 },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.gray[900], overflow: 'hidden' },
+  fill: { height: 6, backgroundColor: colors.health.medium },
   custom: { gap: 6 },
   input: {
     flex: 1, color: colors.white, fontFamily: fonts.regular, paddingHorizontal: 16, borderRadius: 18,
