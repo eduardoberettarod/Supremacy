@@ -183,7 +183,8 @@ export const colors = {
   translucent: "rgba(238, 238, 238, 0.5)",
   black: "#08080b",
   onyx: "#111111",
-
+  dolar: "#278664",
+  
   surface: {
     card: "#0d0d10",
     raised: "#17171b",

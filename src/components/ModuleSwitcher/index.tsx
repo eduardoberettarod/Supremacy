@@ -40,7 +40,7 @@ const palette = {
 };
 
 const SIDE_MARGIN = 16;
-const TOP_MARGIN = 10;
+const TOP_MARGIN = 0;
 
 // Botão de navegação entre páginas. Um toque abre o dropdown; dois toques rápidos avançam para o próximo módulo.
 export function ModuleSwitcher() {
