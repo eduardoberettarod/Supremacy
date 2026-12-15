@@ -3,6 +3,8 @@ import { Pressable, View, Text, TouchableOpacity } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
 import Scroll from "@/components/Scroll";
+import FinancesDashboard from "@/components/FinancesDashboard";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetchUsdBrlTrend, UsdBrlTrend } from "@/services/financesService";
 import { colors } from "@/theme/colors";
 import { styles } from "./style";
@@ -20,6 +22,7 @@ function formatPercentage(value: number) {
 }
 
 export default function FinancesScreen() {
+  const insets = useSafeAreaInsets();
   const [valuesVisible, setValuesVisible] = useState(true);
   const hiddenValue = "****";
   const [dollarTrend, setDollarTrend] = useState<UsdBrlTrend | null>(null);
@@ -112,7 +115,10 @@ export default function FinancesScreen() {
           <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[600]} />
         </TouchableOpacity>
       </View>
-      <Scroll>{null}</Scroll>
+      {/* O cabeçalho já cobre a área segura: compensa o recuo do topo do Scroll */}
+      <Scroll style={{ marginTop: -insets.top }}>
+        <FinancesDashboard valuesVisible={valuesVisible} />
+      </Scroll>
     </View>
   );
 }

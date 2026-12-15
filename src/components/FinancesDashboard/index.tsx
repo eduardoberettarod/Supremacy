@@ -1,0 +1,147 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Href, router } from 'expo-router';
+
+import FinanceCard from '@/components/FinanceCard';
+import UpcomingBills from '@/components/UpcomingBills';
+import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
+
+type Feature = 'transactions' | 'recurring' | 'wishlist' | 'market' | 'categories';
+
+// CONECTAR NAVEGAÇÃO AQUI: as páginas ainda não existem. Ao criar cada uma,
+// troque o null pela rota (ex.: '/screens/finances/categories').
+const ROUTES: Record<Feature, Href | null> = {
+  transactions: null,
+  recurring: null,
+  wishlist: null,
+  market: null,
+  categories: null,
+};
+
+const open = (feature: Feature) => {
+  const route = ROUTES[feature];
+  if (route) router.push(route);
+};
+
+// Dados fictícios, apenas para visualização
+const MOCK = {
+  transactions: { income: 5, expense: 19 },
+  recurring: { total: 6, pending: 2 },
+  wishlist: { items: 8, total: 'R$ 4.850,00' },
+  market: { rate: 'R$ 5,42', change: '+0,35%' },
+  categories: { income: 4, expense: 8 },
+};
+
+// Barra dividida em duas partes proporcionais
+function SplitBar({ first, second }: { first: number; second: number }) {
+  return (
+    <View style={styles.bar}>
+      <View style={[styles.segment, { flex: first, backgroundColor: colors.finances.light }]} />
+      <View style={[styles.segment, { flex: second, backgroundColor: colors.finances.dark }]} />
+    </View>
+  );
+}
+
+export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
+  const { transactions, recurring, wishlist, market, categories } = MOCK;
+
+  return (
+    <View style={styles.grid}>
+      <FinanceCard
+        featured
+        style={styles.featured}
+        title="Movimentações"
+        icon="swap-vertical"
+        value={String(transactions.income + transactions.expense)}
+        unit="este mês"
+        caption={`${transactions.income} entradas · ${transactions.expense} saídas`}
+        onPress={() => open('transactions')}
+      >
+        <SplitBar first={transactions.income} second={transactions.expense} />
+      </FinanceCard>
+
+      {/* Larguras alternadas entre as linhas: 5/4 e depois 4/5 */}
+      <View style={styles.row}>
+        <FinanceCard
+          style={styles.wide}
+          title="Despesas recorrentes"
+          icon="calendar-sync-outline"
+          value={String(recurring.total)}
+          unit="contas"
+          caption={`${recurring.pending} pendentes`}
+          onPress={() => open('recurring')}
+        >
+          {/* um traço por conta; os apagados estão pendentes */}
+          <View style={styles.bar}>
+            {Array.from({ length: recurring.total }, (_, i) => (
+              <View
+                key={i}
+                style={[styles.segment, {
+                  flex: 1,
+                  backgroundColor: i < recurring.total - recurring.pending
+                    ? colors.finances.medium
+                    : colors.surface.raised,
+                }]}
+              />
+            ))}
+          </View>
+        </FinanceCard>
+
+        <FinanceCard
+          style={styles.narrow}
+          title="Mercado"
+          icon="chart-line"
+          value={market.rate}
+          caption="USD/BRL"
+          onPress={() => open('market')}
+        >
+          <Text style={styles.change}>{market.change} hoje</Text>
+        </FinanceCard>
+      </View>
+
+      <View style={styles.row}>
+        <FinanceCard
+          style={styles.narrow}
+          title="Categorias"
+          icon="shape-outline"
+          value={String(categories.income + categories.expense)}
+          caption={`${categories.income} receitas · ${categories.expense} despesas`}
+          onPress={() => open('categories')}
+        >
+          <SplitBar first={categories.income} second={categories.expense} />
+        </FinanceCard>
+
+        <FinanceCard
+          style={styles.wide}
+          title="Wishlist"
+          icon="heart-outline"
+          value={String(wishlist.items)}
+          unit="produtos"
+          caption="Total estimado"
+          onPress={() => open('wishlist')}
+        >
+          <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
+            {valuesVisible ? wishlist.total : '****'}
+          </Text>
+        </FinanceCard>
+      </View>
+
+      {/* O marginTop da seção soma ao gap do grid, separando-a dos cards */}
+      <UpcomingBills valuesVisible={valuesVisible} onSeeAll={() => open('recurring')} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { gap: 10 },
+  row: { flexDirection: 'row', gap: 10 },
+  // flex: 0 anula o flex: 1 do MediumCard, para a altura seguir o conteúdo
+  featured: { flex: 0 },
+  wide: { flex: 5, minHeight: 156 },
+  narrow: { flex: 4, minHeight: 156 },
+  bar: { flexDirection: 'row', gap: 3 },
+  segment: { height: 4, borderRadius: 2 },
+  change: { fontFamily: fonts.medium, fontSize: 13, color: colors.dolar },
+  total: { fontFamily: fonts.semibold, fontSize: 18, color: colors.finances.light },
+});
