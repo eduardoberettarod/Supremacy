@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetchUsdBrlTrend, UsdBrlTrend } from "@/services/financesService";
 import { colors } from "@/theme/colors";
 import { styles } from "./style";
+import { fonts } from "@/theme/fonts";
 
 const HEADER_GRADIENT = require("@/assets/image/finances-header-gradient.png");
 const HEADER_GRADIENT_RATIO = 1028 / 392;
@@ -78,10 +79,11 @@ export default function FinancesScreen() {
           </View>
           <View style={styles.transactionValues}>
             <Text style={styles.transactionValue}>
-              {valuesVisible ? "R$ 3.250,00" : hiddenValue}
+              {valuesVisible ? "+R$ 3.250,00" : hiddenValue}
             </Text>
+            <Text style={{color: colors.gray[500], fontSize: 14, fontFamily: fonts.bold}}>•</Text>
             <Text style={styles.expenseValue}>
-              {valuesVisible ? "R$ 1.480,00" : hiddenValue}
+              {valuesVisible ? "-R$ 1.480,00" : hiddenValue}
             </Text>
           </View>
         </View>

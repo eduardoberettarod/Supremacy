@@ -184,7 +184,7 @@ export const colors = {
   black: "#08080b",
   onyx: "#111111",
   dolar: "#278664",
-  
+
   surface: {
     card: "#0d0d10",
     raised: "#17171b",
@@ -210,5 +210,34 @@ export const colors = {
       fitness: "#6EE7B7",
       energy: "#FBBF24",
     },
-  }
+  },
+
+  docs: {
+    light: "#CBD5E1",
+    medium: "#64748B",
+    dark: "#334155",
+  },
+
+  diary: {
+    light: "#FECDD3",
+    medium: "#F43F5E",
+    dark: "#9F1239",
+  },
+
+  productivity: {
+    light: "#FED7AA",
+    medium: "#F59E0B",
+    dark: "#92400E",
+  },
+
+  projects: {
+    light: "#A5F3FC",
+    medium: "#06B6D4",
+    dark: "#155E75",
+  },
+  studies: {
+    light: "#C7D2FE",
+    medium: "#6366F1",
+    dark: "#3730A3",
+  },
 };

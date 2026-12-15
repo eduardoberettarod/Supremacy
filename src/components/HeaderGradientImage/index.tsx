@@ -15,6 +15,8 @@ import Animated, {
 type Props = {
   source: ImageSourcePropType; // PNG com transparência
   aspectRatio: number; // largura / altura do PNG
+  origin?: 'top' | 'bottom';
+  rotation?: number;
 };
 
 // Intensidade do movimento: aumente para mais, diminua para menos
@@ -23,10 +25,13 @@ const STRETCH_Y = 0.12; // quanto desce
 const SWAY_MS = 5000; // ida de um lado ao outro
 const BREATHE_MS = 3600; // ida do tamanho original ao máximo
 
-// Degradê decorativo ancorado no topo da tela. O movimento é só de transformação:
-// a imagem (cores e formato) não muda, e nunca fica menor que a original, então
-// as bordas não aparecem.
-function HeaderGradientImage({ source, aspectRatio }: Props) {
+// O movimento é só de transformação, então as bordas não aparecem.
+function HeaderGradientImage({
+  source,
+  aspectRatio,
+  origin = 'top',
+  rotation = 0,
+}: Props) {
   const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const sway = useSharedValue(0);
@@ -67,13 +72,23 @@ function HeaderGradientImage({ source, aspectRatio }: Props) {
   });
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]}>
+    <Animated.View
+      style={[
+        styles.container,
+        origin === 'bottom' ? styles.bottom : styles.top,
+        animatedStyle,
+      ]}
+    >
       <Image
         source={source}
         resizeMode="stretch"
         fadeDuration={0}
         accessible={false}
-        style={{ width, height: width / aspectRatio }}
+        style={{
+          width,
+          height: width / aspectRatio,
+          transform: [{ rotate: `${rotation}deg` }],
+        }}
       />
     </Animated.View>
   );
@@ -82,10 +97,16 @@ function HeaderGradientImage({ source, aspectRatio }: Props) {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 0,
     left: 0,
-    transformOrigin: 'top',
     pointerEvents: 'none',
+  },
+  top: {
+    top: 0,
+    transformOrigin: 'top',
+  },
+  bottom: {
+    bottom: 0,
+    transformOrigin: 'bottom',
   },
 });
 

@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   balanceValue: {
     color: colors.white,
     fontFamily: fonts.bold,
-    fontSize: 30,
+    fontSize: 36,
   },
   transactionValues: {
     flexDirection: 'row',

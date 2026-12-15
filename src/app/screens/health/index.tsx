@@ -1,9 +1,9 @@
-import { StyleSheet, View, Text } from "react-native";
+import { View, Text } from "react-native";
 import { router } from "expo-router";
 import { colors } from "@/theme/colors";
 
 import Scroll from "@/components/Scroll";
-import Gradient from "@/components/Gradient";
+import HeaderGradientImage from "@/components/HeaderGradientImage";
 import { styles } from "./styles";
 import HydrationCard from "@/components/HydrationCard";
 import BodyCard from "@/components/BodyCard";
@@ -16,10 +16,8 @@ import { formatClock } from "@/utils/sleep";
 import LargeCard from "@/components/LargeCard";
 import { Entypo } from "@expo/vector-icons";
 
-// Constante fora do componente: referência estável (não recriada a cada render),
-// o que mantém o memo do Gradient funcionando.
-const BACKGROUND_GRADIENT = [colors.health.light, colors.health.medium, colors.health.dark] as const;
-
+const HEADER_GRADIENT = require("@/assets/image/gradient-health.png");
+const HEADER_GRADIENT_RATIO = 1028 / 385;
 
 // Fora do componente para manter a referência estável (memo dos cards).
 const openHydration = () => router.push("/screens/health/hydration");
@@ -34,50 +32,53 @@ export default function HealthScreen() {
   const lastSleep = records[0];
 
   return (
-    <Scroll>
-      <Gradient
-        colors={BACKGROUND_GRADIENT}
-        style={StyleSheet.absoluteFill}
+    <View style={{ flex: 1 }}>
+      <HeaderGradientImage
+        source={HEADER_GRADIENT}
+        aspectRatio={HEADER_GRADIENT_RATIO}
         origin="bottom"
+        rotation={180}
       />
-      <View style={styles.content}>
-        <LargeCard>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Entypo name="heart" size={46} color={colors.health.light} />
-            <Text style={styles.label}>
-              Acompanhe seus indicadores de saúde de hoje
-            </Text>
-          </View>
-        </LargeCard>
+      <Scroll>
+        <View style={styles.content}>
+          <LargeCard>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Entypo name="heart" size={46} color={colors.health.light} />
+              <Text style={styles.label}>
+                Acompanhe seus indicadores de saúde de hoje
+              </Text>
+            </View>
+          </LargeCard>
 
-        <View style={styles.grid}>
-          <View style={styles.cards}>
-            <HydrationCard
-              consumedMl={hydration?.consumedMl ?? null}
-              goalMl={hydration?.goalMl ?? null}
-              loading={hydrationLoading}
-              onPress={openHydration}
-            />
-            <BodyCard
-              weightKg={metrics?.weightKg ?? null}
-              heightCm={metrics?.heightCm ?? null}
-              loading={!bodyLoaded && bodyLoading}
-              onPress={openBody}
-            />
-          </View>
+          <View style={styles.grid}>
+            <View style={styles.cards}>
+              <HydrationCard
+                consumedMl={hydration?.consumedMl ?? null}
+                goalMl={hydration?.goalMl ?? null}
+                loading={hydrationLoading}
+                onPress={openHydration}
+              />
+              <BodyCard
+                weightKg={metrics?.weightKg ?? null}
+                heightCm={metrics?.heightCm ?? null}
+                loading={!bodyLoaded && bodyLoading}
+                onPress={openBody}
+              />
+            </View>
 
-          <View style={styles.cards}>
-            <StepsCard onPress={openSteps} />
-            <SleepCard
-              bedtime={lastSleep ? formatClock(lastSleep.sleepStart) : null}
-              wakeTime={lastSleep ? formatClock(lastSleep.sleepEnd) : null}
-              durationMinutes={lastSleep ? lastSleep.durationMinutes : null}
-              loading={sleepLoading}
-              onPress={openSleep}
-            />
+            <View style={styles.cards}>
+              <StepsCard onPress={openSteps} />
+              <SleepCard
+                bedtime={lastSleep ? formatClock(lastSleep.sleepStart) : null}
+                wakeTime={lastSleep ? formatClock(lastSleep.sleepEnd) : null}
+                durationMinutes={lastSleep ? lastSleep.durationMinutes : null}
+                loading={sleepLoading}
+                onPress={openSleep}
+              />
+            </View>
           </View>
         </View>
-      </View>
-    </Scroll>
+      </Scroll>
+    </View>
   )
 }
