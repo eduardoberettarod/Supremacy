@@ -16,6 +16,7 @@ function HydrationCard({ consumedMl, goalMl, loading, onPress }: Props) {
   if (!hasData) {
     return (
       <HealthCard
+        icon="water-outline"
         title="Hidratação"
         value="—"
         caption={loading ? 'Carregando…' : 'Sem dados'}
@@ -29,6 +30,7 @@ function HydrationCard({ consumedMl, goalMl, loading, onPress }: Props) {
 
   return (
     <HealthCard
+      icon="water-outline"
       title="Hidratação"
       value={value}
       unit={unit}

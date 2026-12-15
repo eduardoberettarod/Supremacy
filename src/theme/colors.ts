@@ -205,10 +205,10 @@ export const colors = {
 
     // Cor de cada categoria de despesa
     categories: {
-      internet: "#38BDF8",
-      streaming: "#F472B6",
-      fitness: "#FFC480",
-      energy: "#FACC15",
+      internet: "#7DD3FC",
+      streaming: "#C084FC",
+      fitness: "#6EE7B7",
+      energy: "#FBBF24",
     },
   }
 };

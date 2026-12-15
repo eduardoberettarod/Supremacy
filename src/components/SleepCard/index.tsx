@@ -16,6 +16,7 @@ function SleepCard({ bedtime, wakeTime, durationMinutes, loading, onPress }: Pro
 
   return (
     <HealthCard
+      icon="sleep"
       title="Sono"
       value={hasRecord ? formatDuration(durationMinutes) : '—'}
       caption={hasRecord ? `${bedtime} – ${wakeTime}` : loading ? 'Carregando…' : 'Toque para registrar'}

@@ -39,6 +39,7 @@ function StepsCard({ onPress }: Props) {
 
   return (
     <HealthCard
+      icon="walk"
       title="Passos"
       value={hasTodaySteps ? formatNumber(todaySteps) : '—'}
       caption={displayedCaption}

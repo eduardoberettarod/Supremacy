@@ -21,6 +21,7 @@ function BodyCard({ weightKg, heightCm, loading, onPress }: Props) {
 
   return (
     <HealthCard
+      icon="human"
       title="Dados corporais"
       value={hasWeight ? formatDecimal(weightKg, 1) : '—'}
       unit={hasWeight ? 'kg' : undefined}

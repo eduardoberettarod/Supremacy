@@ -9,6 +9,7 @@ import { colors } from '@/theme/colors';
 import { styles } from './style';
 
 type Props = {
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
   title: string;
   value: string;
   unit?: string;
@@ -20,10 +21,11 @@ type Props = {
 
 // Moldura comum dos cards de saúde: título, valor principal, uma linha de apoio
 // e, só quando faz sentido, uma única barra de progresso.
-export default function HealthCard({ title, value, unit, caption, captionStyle, progress, onPress }: Props) {
+export default function HealthCard({ icon, title, value, unit, caption, captionStyle, progress, onPress }: Props) {
   return (
     <MediumCard onPress={onPress}>
       <View style={styles.header}>
+        <MaterialCommunityIcons name={icon} size={18} color={colors.health.light} />
         <Text style={styles.title} numberOfLines={1}>{title}</Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[600]} />
       </View>
