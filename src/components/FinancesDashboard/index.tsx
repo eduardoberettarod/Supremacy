@@ -24,6 +24,14 @@ const open = (feature: Feature) => {
   if (route) router.push(route);
 };
 
+// CONECTAR A CONTA AQUI quando existir a página de detalhe, por exemplo:
+// (id) => ({ pathname: '/screens/finances/bill/[id]', params: { id } })
+const BILL_ROUTE = null as ((billId: string) => Href) | null;
+
+const openBill = (billId: string) => {
+  if (BILL_ROUTE) router.push(BILL_ROUTE(billId));
+};
+
 // Dados fictícios, apenas para visualização
 const MOCK = {
   transactions: { income: 5, expense: 19 },
@@ -128,7 +136,11 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
       </View>
 
       {/* O marginTop da seção soma ao gap do grid, separando-a dos cards */}
-      <UpcomingBills valuesVisible={valuesVisible} onSeeAll={() => open('recurring')} />
+      <UpcomingBills
+        valuesVisible={valuesVisible}
+        onSeeAll={() => open('recurring')}
+        onPressBill={openBill}
+      />
     </View>
   );
 }

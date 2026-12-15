@@ -201,6 +201,14 @@ export const colors = {
   finances: {
     light: "#D8B4FE",
     medium: "#9333EA",
-    dark: "#581C87"
+    dark: "#581C87",
+
+    // Cor de cada categoria de despesa
+    categories: {
+      internet: "#38BDF8",
+      streaming: "#F472B6",
+      fitness: "#FFC480",
+      energy: "#FACC15",
+    },
   }
 };

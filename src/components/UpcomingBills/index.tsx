@@ -1,11 +1,13 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
 type Bill = {
+  id: string;
+  category: keyof typeof colors.finances.categories;
   name: string;
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
   due: string;
@@ -15,19 +17,20 @@ type Bill = {
 
 // Dados fictícios, já em ordem de vencimento
 const BILLS: Bill[] = [
-  { name: 'Internet', icon: 'wifi', due: '15/12', amount: 'R$ 119,90', soon: true },
-  { name: 'Spotify', icon: 'music-note-outline', due: '16/12', amount: 'R$ 21,90', soon: true },
-  { name: 'Academia', icon: 'dumbbell', due: '17/12', amount: 'R$ 89,90', soon: true },
-  { name: 'Energia elétrica', icon: 'lightning-bolt-outline', due: '18/12', amount: 'R$ 164,50' },
-  { name: 'Netflix', icon: 'television-play', due: '20/12', amount: 'R$ 44,90' },
+  { id: 'internet', category: 'internet', name: 'Internet', icon: 'wifi', due: '15/12', amount: 'R$ 119,90', soon: true },
+  { id: 'spotify', category: 'streaming', name: 'Spotify', icon: 'music-note-outline', due: '16/12', amount: 'R$ 21,90', soon: true },
+  { id: 'gym', category: 'fitness', name: 'Academia', icon: 'dumbbell', due: '17/12', amount: 'R$ 89,90', soon: true },
+  { id: 'energy', category: 'energy', name: 'Energia elétrica', icon: 'lightning-bolt-outline', due: '18/12', amount: 'R$ 164,50' },
+  { id: 'netflix', category: 'streaming', name: 'Netflix', icon: 'television-play', due: '20/12', amount: 'R$ 44,90' },
 ];
 
 type Props = {
   valuesVisible: boolean;
   onSeeAll?: () => void; // conectar quando a página de despesas recorrentes existir
+  onPressBill?: (billId: string) => void;
 };
 
-export default function UpcomingBills({ valuesVisible, onSeeAll }: Props) {
+export default function UpcomingBills({ valuesVisible, onSeeAll, onPressBill }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -48,22 +51,33 @@ export default function UpcomingBills({ valuesVisible, onSeeAll }: Props) {
         <Text style={[styles.columnLabel, styles.amountColumn]}>Valor</Text>
       </View>
 
-      {BILLS.map((bill) => (
-        <View key={bill.name} style={styles.row} accessible>
-          <View style={[styles.nameColumn, styles.nameCell]}>
-            <View style={styles.icon}>
-              <MaterialCommunityIcons name={bill.icon} size={12} color={colors.finances.light} />
+      {BILLS.map((bill) => {
+        const color = colors.finances.categories[bill.category];
+
+        return (
+          <TouchableOpacity
+            key={bill.id}
+            style={styles.row}
+            activeOpacity={0.6}
+            onPress={() => onPressBill?.(bill.id)}
+            accessibilityRole="button"
+          >
+            <View style={[styles.nameColumn, styles.nameCell]}>
+              {/* "26" = 15% de opacidade no fundo do ícone */}
+              <View style={[styles.icon, { backgroundColor: `${color}26` }]}>
+                <MaterialCommunityIcons name={bill.icon} size={20} color={color} />
+              </View>
+              <Text style={styles.name} numberOfLines={2}>{bill.name}</Text>
             </View>
-            <Text style={styles.name} numberOfLines={1}>{bill.name}</Text>
-          </View>
-          <Text style={[styles.due, styles.dueColumn, bill.soon && styles.dueSoon]}>
-            {bill.due}
-          </Text>
-          <Text style={[styles.amount, styles.amountColumn]} numberOfLines={1} adjustsFontSizeToFit>
-            {valuesVisible ? bill.amount : '****'}
-          </Text>
-        </View>
-      ))}
+            <Text style={[styles.due, styles.dueColumn, bill.soon && styles.dueSoon]}>
+              {bill.due}
+            </Text>
+            <Text style={[styles.amount, styles.amountColumn]} numberOfLines={1} adjustsFontSizeToFit>
+              {valuesVisible ? bill.amount : '****'}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }
@@ -71,7 +85,7 @@ export default function UpcomingBills({ valuesVisible, onSeeAll }: Props) {
 const styles = StyleSheet.create({
   container: {
     marginTop: 10,
-    paddingBottom: 6,
+    paddingBottom: 10,
     backgroundColor: colors.black,
     borderWidth: 1,
     borderColor: colors.surface.border,
@@ -87,20 +101,19 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.surface.border,
   },
   title: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 42 },
-  columns: { minHeight: 34 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, minHeight: 60 },
+  columns: { minHeight: 40 },
   columnLabel: { fontFamily: fonts.regular, fontSize: 11, color: colors.gray[600] },
   nameColumn: { flex: 1 },
-  dueColumn: { width: 70, textAlign: 'right' },
-  amountColumn: { width: 82, textAlign: 'right' },
-  nameCell: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dueColumn: { width: 66, textAlign: 'right' },
+  amountColumn: { width: 78, textAlign: 'right' },
+  nameCell: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface.raised,
   },
   name: { flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.white },
   due: { fontFamily: fonts.regular, fontSize: 13, color: colors.gray[400] },
