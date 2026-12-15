@@ -70,7 +70,9 @@ export const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
     borderBottomLeftRadius: 24,
     borderWidth: 1,
-    borderColor: colors.surface.borderStrong
+    borderColor: colors.surface.borderStrong,
+    justifyContent: 'space-between',
+    flexDirection: 'row'
   },
   subHeaderContent: {
     flexDirection: 'row',

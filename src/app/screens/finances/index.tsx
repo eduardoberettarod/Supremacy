@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, View, Text } from "react-native";
+import { Pressable, View, Text, TouchableOpacity } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
 import Scroll from "@/components/Scroll";
@@ -82,7 +82,7 @@ export default function FinancesScreen() {
             </Text>
           </View>
         </View>
-        <View style={styles.subHeader}>
+        <TouchableOpacity style={styles.subHeader} activeOpacity={0.8}>
           <View style={styles.subHeaderContent}>
             <Text style={styles.subText}>Dólar:</Text>
             {dollarLoading && (
@@ -109,7 +109,8 @@ export default function FinancesScreen() {
               </>
             )}
           </View>
-        </View>
+          <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[600]} />
+        </TouchableOpacity>
       </View>
       <Scroll>{null}</Scroll>
     </View>
