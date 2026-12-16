@@ -80,6 +80,13 @@ export const DEFAULT_CATEGORIES: readonly { name: string; iconKey: CategoryIconK
   { name: 'Contas', iconKey: 'bills', color: COLOR.amber },
 ];
 
+export const DEFAULT_INCOME_CATEGORIES: readonly { name: string; iconKey: CategoryIconKey; color: string }[] = [
+  { name: 'Salário', iconKey: 'salary', color: COLOR.emerald },
+  { name: 'Freelance', iconKey: 'work', color: COLOR.blue },
+  { name: 'Investimentos', iconKey: 'invest', color: COLOR.teal },
+  { name: 'Outras receitas', iconKey: 'other', color: COLOR.purple },
+];
+
 /* ---------- Regras do formulário ---------- */
 
 export const MAX_NAME_LENGTH = 30;
@@ -92,4 +99,4 @@ export const nameKey = (name: string) =>
   normalizeName(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export const defaultIconKeyForName = (name: string): CategoryIconKey | undefined =>
-  DEFAULT_CATEGORIES.find((d) => nameKey(d.name) === nameKey(name))?.iconKey;
+  [...DEFAULT_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES].find((d) => nameKey(d.name) === nameKey(name))?.iconKey;

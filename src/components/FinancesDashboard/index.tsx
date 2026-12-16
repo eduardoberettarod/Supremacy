@@ -4,6 +4,7 @@ import { Href, router } from 'expo-router';
 
 import FinanceCard from '@/components/FinanceCard';
 import UpcomingBills from '@/components/UpcomingBills';
+import { useCategories } from '@/hooks/useCategories';
 import { useSalary } from '@/hooks/useSalary';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
@@ -40,7 +41,6 @@ const MOCK = {
   recurring: { total: 6, pending: 2 },
   wishlist: { items: 8, total: 'R$ 4.850,00' },
   market: { rate: 'R$ 5,42', change: '+0,35%' },
-  categories: { income: 4, expense: 8 },
 };
 
 // Barra dividida em duas partes proporcionais
@@ -54,8 +54,18 @@ function SplitBar({ first, second }: { first: number; second: number }) {
 }
 
 export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
-  const { transactions, recurring, wishlist, market, categories } = MOCK;
+  const { transactions, recurring, wishlist, market } = MOCK;
+  const {
+    categories: financialCategories,
+    loaded: categoriesLoaded,
+    loading: categoriesLoading,
+    error: categoriesError,
+    reload: reloadCategories,
+  } = useCategories();
   const { salary, loaded: salaryLoaded, loading: salaryLoading, error: salaryError, reload } = useSalary();
+  const incomeCategories = financialCategories.filter((category) => category.type === 'income').length;
+  const expenseCategories = financialCategories.filter((category) => category.type === 'expense').length;
+  const categoriesUnavailable = !categoriesLoaded && !categoriesLoading;
 
   return (
     <View style={styles.grid}>
@@ -116,11 +126,35 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
           style={styles.narrow}
           title="Categorias"
           icon="shape-outline"
-          value={String(categories.income + categories.expense)}
-          caption={`${categories.income} receitas · ${categories.expense} despesas`}
+          value={
+            categoriesLoading && !categoriesLoaded
+              ? '...'
+              : categoriesUnavailable
+                ? '—'
+                : String(financialCategories.length)
+          }
+          caption={
+            categoriesLoading && !categoriesLoaded
+              ? 'Carregando categorias'
+              : categoriesUnavailable
+                ? 'Não foi possível carregar'
+                : `${incomeCategories} receitas · ${expenseCategories} despesas`
+          }
           onPress={() => open('categories')}
         >
-          <SplitBar first={categories.income} second={categories.expense} />
+          {categoriesLoading && !categoriesLoaded ? (
+            <ActivityIndicator size="small" color={colors.finances.light} />
+          ) : categoriesError ? (
+            <Pressable
+              onPress={() => void reloadCategories()}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
+            >
+              <Text style={styles.retryText}>Tentar novamente</Text>
+            </Pressable>
+          ) : (
+            <SplitBar first={incomeCategories} second={expenseCategories} />
+          )}
         </FinanceCard>
 
         <FinanceCard

@@ -22,11 +22,6 @@ function CategoryInfoNote() {
         <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.gray[500]} />
       </Pressable>
 
-      <Text style={styles.summary}>
-        Categorias classificam movimentações, como Alimentação, Transporte e Salário. Receitas são entradas reais de
-        dinheiro, como o recebimento de salário ou um pagamento; criar uma categoria “Salário” não registra essa entrada.
-      </Text>
-
       {open && (
         <View style={styles.body}>
           <Text style={styles.text}>
@@ -51,17 +46,10 @@ function CategoryInfoNote() {
 export default memo(CategoryInfoNote);
 
 const styles = StyleSheet.create({
-  card: {
-    marginTop: 12,
-    borderRadius: 16,
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-  },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 },
-  title: { flex: 1, color: colors.gray[400], fontFamily: fonts.medium, fontSize: 12 },
-  summary: { paddingHorizontal: 12, paddingBottom: 10, color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
-  body: { gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
+  card: { marginBottom: 4 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
+  title: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 12 },
+  body: { gap: 8, paddingBottom: 12 },
   text: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
   strong: { color: colors.gray[300], fontFamily: fonts.semibold },
   note: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },

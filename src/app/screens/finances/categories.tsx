@@ -53,7 +53,7 @@ export default function CategoriesScreen() {
   );
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'create', label: 'Criar categoria' },
+    { key: 'create', label: 'Nova categoria' },
     { key: 'list', label: `Minhas categorias${loaded ? ` (${categories.length})` : ''}` },
   ];
 
@@ -62,7 +62,6 @@ export default function CategoriesScreen() {
       <Scroll>
         <FinanceScreenHeader
           title="Categorias"
-          subtitle="Finanças • Organização"
         />
 
         <View style={styles.tabs} accessibilityRole="tablist">
@@ -82,10 +81,9 @@ export default function CategoriesScreen() {
           })}
         </View>
 
-        <CategoryInfoNote />
-
         {/* As duas abas ficam montadas: trocar de aba não apaga o que foi digitado. */}
         <View style={tab === 'create' ? undefined : styles.hidden}>
+          <CategoryInfoNote />
           <CategoryForm
             categories={categories}
             salary={salary}
@@ -116,27 +114,9 @@ export default function CategoriesScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  tabs: {
-    flexDirection: 'row',
-    gap: 4,
-    marginTop: 20,
-    padding: 4,
-    borderRadius: 20,
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-  },
-  tab: {
-    flex: 1,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  tabActive: { backgroundColor: colors.surface.raised, borderColor: colors.surface.borderStrong },
+  tabs: { flexDirection: 'row', marginTop: 16, marginBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.surface.border },
+  tab: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabActive: { borderBottomColor: colors.finances.medium },
   tabText: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13 },
   tabTextActive: { color: colors.white, fontFamily: fonts.semibold },
   hidden: { display: 'none' },

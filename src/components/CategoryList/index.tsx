@@ -38,14 +38,13 @@ const Row = memo(function Row({ category, onDelete, onEdit }: { category: Financ
         accessibilityLabel={`Editar ${category.name}`}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-      <View style={[styles.badge, { backgroundColor: withAlpha(category.color, 0.14), borderColor: withAlpha(category.color, 0.4) }]}>
+      <View style={[styles.badge, { backgroundColor: withAlpha(category.color, 0.14) }]}>
         <MaterialCommunityIcons name={iconGlyph(category.iconKey)} size={22} color={category.color} />
       </View>
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={1}>{category.name}</Text>
         <Text style={styles.meta}>{meta}</Text>
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[600]} />
       </Pressable>
       <Pressable
         onPress={() => onDelete(category)}
@@ -102,7 +101,7 @@ function CategoryList({ categories, loading, error, onRetry, onDelete, onEdit, o
         (group) =>
           group.items.length > 0 && (
             <View key={group.title} style={styles.section}>
-              <Text style={styles.sectionTitle}>{group.title} · {group.items.length}</Text>
+              <Text style={styles.sectionTitle}>{group.title}</Text>
               {group.items.map((category) => (
                 <Row key={category.id} category={category} onDelete={onDelete} onEdit={onEdit} />
               ))}

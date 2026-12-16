@@ -31,7 +31,7 @@ export default function CategoryEditScreen() {
       <Scroll>
         <FinanceScreenHeader
           title="Editar categoria"
-          subtitle={`Finanças • ${category ? (category.type === 'expense' ? 'Despesa' : 'Receita') : 'Organização'}`}
+          subtitle={category ? (category.type === 'expense' ? 'Despesa' : 'Receita') : undefined}
         />
 
         {category ? (

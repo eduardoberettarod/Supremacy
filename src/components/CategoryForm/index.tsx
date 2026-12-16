@@ -136,29 +136,26 @@ function CategoryForm({
               onPress={() => pick(setType, item.key)}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              style={[styles.segment, selected && { borderColor: color, backgroundColor: withAlpha(color, 0.14) }]}
+              style={[styles.segment, selected && styles.segmentSelected]}
             >
               <Text style={[styles.segmentText, selected && { color: colors.white }]}>{item.label}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={styles.helper}>
-        {type === 'expense'
-          ? 'Categorias de despesa podem ter teto orçamentário.'
-          : 'Categorias de receita só classificam entradas de dinheiro. Para registrar um recebimento, crie uma movimentação.'}
-      </Text>
+      {type === 'income' && (
+        <Text style={styles.helper}>Classifica entradas. O recebimento é registrado como movimentação.</Text>
+      )}
       </View>
       )}
 
       {/* Nome */}
       <View style={styles.section}>
         <View style={styles.labelRow}>
-          <Text style={styles.label}>Nome da Categoria</Text>
+          <Text style={styles.label}>Nome</Text>
           <Text style={styles.counter}>{name.length}/{MAX_NAME_LENGTH}</Text>
         </View>
         <View style={[styles.inputBox, duplicate && styles.inputBoxError]}>
-          <MaterialCommunityIcons name="tag-outline" size={18} color={colors.gray[500]} />
           <TextInput
             value={name}
             onChangeText={(text) => {
@@ -184,7 +181,7 @@ function CategoryForm({
 
       {/* Ícone */}
       <View style={styles.section}>
-        <Text style={styles.label}>Ícone Representativo</Text>
+        <Text style={styles.label}>Ícone</Text>
         <View style={styles.panel}>
           {CATEGORY_ICONS.map((icon) => {
             const selected = icon.key === iconKey;
@@ -212,8 +209,8 @@ function CategoryForm({
       {/* Cor */}
       <View style={styles.section}>
         <View style={styles.labelRow}>
-          <Text style={styles.label}>Identidade Visual</Text>
-          <Text style={[styles.colorName, { color }]}>{colorLabel(color)}</Text>
+          <Text style={styles.label}>Cor</Text>
+          <Text style={styles.counter}>{colorLabel(color)}</Text>
         </View>
         <View style={styles.panel}>
           {CATEGORY_COLORS.map((item) => {
@@ -256,19 +253,6 @@ function CategoryForm({
         />
       )}
 
-      {/* Dica */}
-      <View style={styles.tip}>
-        <View style={[styles.tipBadge, { backgroundColor: withAlpha(color, 0.16) }]}>
-          <MaterialCommunityIcons name="trending-up" size={22} color={color} />
-        </View>
-        <View style={styles.tipBody}>
-          <Text style={styles.tipTitle}>Dica Financeira</Text>
-          <Text style={styles.tipText}>
-            Categorias focadas ajudam você a identificar padrões e economizar no fim do mês.
-          </Text>
-        </View>
-      </View>
-
       {!!error && (
         <Text style={styles.formError} accessibilityLiveRegion="polite">
           {error}
@@ -280,14 +264,13 @@ function CategoryForm({
         disabled={!canSubmit}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSubmit, busy: saving }}
-        style={({ pressed }) => [styles.submit, { backgroundColor: color }, !canSubmit && styles.dim, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.submit, !canSubmit && styles.dim, pressed && styles.pressed]}
       >
         {saving ? (
           <ActivityIndicator color={colors.black} />
         ) : (
           <>
-            <MaterialCommunityIcons name={editing ? 'check-circle-outline' : 'plus-circle-outline'} size={20} color={colors.black} />
-            <Text style={styles.submitText}>{editing ? 'Salvar alterações' : 'Criar Categoria'}</Text>
+            <Text style={styles.submitText}>{editing ? 'Salvar alterações' : 'Criar categoria'}</Text>
           </>
         )}
       </Pressable>

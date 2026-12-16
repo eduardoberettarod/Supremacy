@@ -5,7 +5,6 @@ import * as Haptics from 'expo-haptics';
 
 import { parsePercent, percentAmount, sanitizeDigits, sanitizePercent } from '@/utils/categoryLimit';
 import type { LimitDraft, LimitMode } from '@/utils/categoryLimit';
-import { withAlpha } from '@/constants/categoryOptions';
 import { colors } from '@/theme/colors';
 import { formatCentsInput, formatCurrency } from '@/utils/currency';
 import { styles } from './style';
@@ -56,10 +55,7 @@ export default function CategoryLimitEditor({
 
   return (
     <View style={styles.section}>
-      <View style={styles.labelRow}>
-        <Text style={styles.label}>Teto Orçamentário Mensal</Text>
-        <Text style={styles.badge}>Opcional</Text>
-      </View>
+      <Text style={styles.label}>Teto mensal</Text>
 
       <View style={styles.segmented} accessibilityRole="tablist">
         {MODES.map((item) => {
@@ -83,7 +79,7 @@ export default function CategoryLimitEditor({
               style={[
                 styles.segment,
                 locked && styles.locked,
-                selected && { borderColor: color, backgroundColor: withAlpha(color, 0.14) },
+                selected && styles.segmentSelected,
               ]}
             >
               {locked && <MaterialCommunityIcons name="lock-outline" size={12} color={colors.gray[400]} />}
@@ -117,8 +113,6 @@ export default function CategoryLimitEditor({
         </View>
       )}
 
-      {draft.mode === 'none' && <Text style={styles.helper}>Sem limite de gastos para esta categoria.</Text>}
-
       {draft.mode === 'fixed' && (
         <>
           <View style={styles.inputBox}>
@@ -133,7 +127,6 @@ export default function CategoryLimitEditor({
               style={styles.input}
             />
           </View>
-          <Text style={styles.helper}>Defina um limite para receber alertas antes de ultrapassar suas metas.</Text>
         </>
       )}
 
@@ -159,28 +152,22 @@ export default function CategoryLimitEditor({
             <Text style={styles.helper}>Informe um percentual entre 0,01% e 100%.</Text>
           )}
           {salary !== null && (
-            <Text style={styles.helper}>
-              O teto é recalculado automaticamente se o seu salário mudar. Salário base: {formatCurrency(salary)}.
-            </Text>
+            <Text style={styles.helper}>Acompanha o salário de {formatCurrency(salary)}.</Text>
           )}
         </>
       )}
 
       {noSalary && (
         <View style={styles.notice}>
-          <View style={styles.noticeRow}>
-            <MaterialCommunityIcons name="information-outline" size={18} color={colors.gray[400]} />
-            <Text style={styles.noticeText} accessibilityLiveRegion="polite">
-              Para definir o teto em porcentagem, cadastre primeiro seu salário mensal. Ele é só uma referência para o
-              cálculo e não é registrado como receita.
-            </Text>
-          </View>
+          <Text style={styles.helper} accessibilityLiveRegion="polite">
+            Cadastre seu salário para definir o teto em porcentagem.
+          </Text>
           <Pressable
             onPress={onRegisterSalary}
             accessibilityRole="button"
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
           >
-            <Text style={[styles.linkText, { color }]}>Cadastrar salário</Text>
+            <Text style={[styles.linkText, styles.accent]}>Cadastrar salário</Text>
           </Pressable>
         </View>
       )}

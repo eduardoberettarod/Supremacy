@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   DEFAULT_CATEGORIES,
+  DEFAULT_INCOME_CATEGORIES,
   DEFAULT_COLOR,
   defaultIconKeyForName,
   isIconKey,
@@ -45,6 +46,8 @@ type CategoryRow = {
   limit_percent: number | string | null;
 };
 
+type DefaultCategory = { name: string; iconKey: CategoryIconKey; color: string };
+
 const COLUMNS = 'id,name,category_type,color,monthly_limit,limit_enabled,limit_type,limit_percent';
 
 function ensureSuccessful(error: { message: string } | null, action: string) {
@@ -57,6 +60,7 @@ type IconMap = Record<string, CategoryIconKey>;
 
 const iconsStorageKey = (userId: string) => `@supremacy/finance/category-icons:${userId}`;
 const seededStorageKey = (userId: string) => `@supremacy/finance/default-categories-seeded:${userId}`;
+const seededIncomeStorageKey = (userId: string) => `@supremacy/finance/default-income-categories-seeded:${userId}`;
 
 async function readIcons(userId: string): Promise<IconMap> {
   try {
@@ -144,12 +148,19 @@ async function fetchRows(userId: string): Promise<CategoryRow[]> {
  * excluir depois não voltam. Elas ficam no banco porque as transações referenciam
  * financial_categories por chave estrangeira.
  */
-async function seedDefaultCategories(userId: string, existing: CategoryRow[]): Promise<boolean> {
-  const alreadySeeded = await AsyncStorage.getItem(seededStorageKey(userId)).catch(() => null);
+async function seedCategoriesOnce(
+  userId: string,
+  existing: CategoryRow[],
+  categoryType: CategoryType,
+  defaults: readonly DefaultCategory[],
+  seedKey: string,
+  action: string,
+): Promise<boolean> {
+  const alreadySeeded = await AsyncStorage.getItem(seedKey).catch(() => null);
   if (alreadySeeded) return false;
 
-  const taken = new Set(existing.filter((row) => row.category_type === 'expense').map((row) => nameKey(row.name)));
-  const missing = DEFAULT_CATEGORIES.filter((category) => !taken.has(nameKey(category.name)));
+  const taken = new Set(existing.filter((row) => row.category_type === categoryType).map((row) => nameKey(row.name)));
+  const missing = defaults.filter((category) => !taken.has(nameKey(category.name)));
 
   if (missing.length > 0) {
     const { data, error } = await supabase
@@ -158,12 +169,12 @@ async function seedDefaultCategories(userId: string, existing: CategoryRow[]): P
         missing.map((category) => ({
           user_id: userId,
           name: category.name,
-          category_type: 'expense',
+          category_type: categoryType,
           color: category.color,
         })),
       )
       .select(COLUMNS);
-    ensureSuccessful(error, 'criar as categorias padrão');
+    ensureSuccessful(error, action);
 
     const iconByName = new Map(missing.map((category) => [nameKey(category.name), category.iconKey]));
     await updateIcons(userId, (icons) => {
@@ -174,7 +185,7 @@ async function seedDefaultCategories(userId: string, existing: CategoryRow[]): P
     }).catch(() => undefined);
   }
 
-  await AsyncStorage.setItem(seededStorageKey(userId), '1').catch(() => undefined);
+  await AsyncStorage.setItem(seedKey, '1').catch(() => undefined);
   return missing.length > 0;
 }
 
@@ -182,7 +193,23 @@ async function seedDefaultCategories(userId: string, existing: CategoryRow[]): P
 
 export async function fetchCategories(userId: string): Promise<FinancialCategory[]> {
   let rows = await fetchRows(userId);
-  if (await seedDefaultCategories(userId, rows)) rows = await fetchRows(userId);
+  const seededExpenses = await seedCategoriesOnce(
+    userId,
+    rows,
+    'expense',
+    DEFAULT_CATEGORIES,
+    seededStorageKey(userId),
+    'criar as categorias padrão',
+  );
+  const seededIncome = await seedCategoriesOnce(
+    userId,
+    rows,
+    'income',
+    DEFAULT_INCOME_CATEGORIES,
+    seededIncomeStorageKey(userId),
+    'criar as categorias padrão de receita',
+  );
+  if (seededExpenses || seededIncome) rows = await fetchRows(userId);
 
   const icons = await readIcons(userId);
   return rows.map((row) => toCategory(row, icons));
