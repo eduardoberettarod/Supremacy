@@ -1,11 +1,13 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Href, router } from 'expo-router';
 
 import FinanceCard from '@/components/FinanceCard';
 import UpcomingBills from '@/components/UpcomingBills';
+import { useSalary } from '@/hooks/useSalary';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
+import { formatCurrency } from '@/utils/currency';
 
 type Feature = 'transactions' | 'recurring' | 'wishlist' | 'market' | 'categories';
 
@@ -16,7 +18,7 @@ const ROUTES: Record<Feature, Href | null> = {
   recurring: null,
   wishlist: null,
   market: null,
-  categories: null,
+  categories: '/screens/finances/categories',
 };
 
 const open = (feature: Feature) => {
@@ -53,6 +55,7 @@ function SplitBar({ first, second }: { first: number; second: number }) {
 
 export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
   const { transactions, recurring, wishlist, market, categories } = MOCK;
+  const { salary, loaded: salaryLoaded, loading: salaryLoading, error: salaryError, reload } = useSalary();
 
   return (
     <View style={styles.grid}>
@@ -135,6 +138,45 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
         </FinanceCard>
       </View>
 
+      <FinanceCard
+        style={styles.salaryCard}
+        title="Salário mensal"
+        icon="cash-multiple"
+        value={
+          salaryLoading && !salaryLoaded
+            ? '...'
+            : salary !== null
+              ? valuesVisible ? formatCurrency(salary) : '****'
+              : salaryError
+                ? 'Indisponível'
+                : 'Cadastrar'
+        }
+        caption={
+          salaryLoading && !salaryLoaded
+            ? 'Verificando salário mensal'
+            : salaryError
+              ? salaryLoaded && salary !== null
+                ? 'Valor atual · Não foi possível atualizar'
+                : 'Não foi possível carregar o salário'
+              : salary !== null
+                ? 'Valor mensal cadastrado · Toque para editar'
+                : 'Toque para cadastrar o salário de referência'
+        }
+        onPress={() => router.push('/screens/finances/salary')}
+      >
+        {salaryLoading && !salaryLoaded ? (
+          <ActivityIndicator size="small" color={colors.finances.light} />
+        ) : salaryError ? (
+          <Pressable
+            onPress={() => void reload()}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
+          >
+            <Text style={styles.retryText}>Tentar novamente</Text>
+          </Pressable>
+        ) : null}
+      </FinanceCard>
+
       {/* O marginTop da seção soma ao gap do grid, separando-a dos cards */}
       <UpcomingBills
         valuesVisible={valuesVisible}
@@ -150,10 +192,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   // flex: 0 anula o flex: 1 do MediumCard, para a altura seguir o conteúdo
   featured: { flex: 0 },
+  salaryCard: { paddingVertical: 24 },
   wide: { flex: 5, minHeight: 156 },
   narrow: { flex: 4, minHeight: 156 },
   bar: { flexDirection: 'row', gap: 3 },
   segment: { height: 4, borderRadius: 2 },
   change: { fontFamily: fonts.medium, fontSize: 13, color: colors.dolar },
   total: { fontFamily: fonts.semibold, fontSize: 18, color: colors.finances.light },
+  retry: { alignSelf: 'flex-start', paddingVertical: 4 },
+  retryText: { color: colors.finances.light, fontFamily: fonts.medium, fontSize: 13 },
+  pressed: { opacity: 0.6 },
 });
