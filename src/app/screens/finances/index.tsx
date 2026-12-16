@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, View, Text, TouchableOpacity } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
 import Scroll from "@/components/Scroll";
 import FinancesDashboard from "@/components/FinancesDashboard";
@@ -24,6 +25,7 @@ function formatPercentage(value: number) {
 
 export default function FinancesScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [valuesVisible, setValuesVisible] = useState(true);
   const hiddenValue = "****";
   const [dollarTrend, setDollarTrend] = useState<UsdBrlTrend | null>(null);
@@ -87,7 +89,13 @@ export default function FinancesScreen() {
             </Text>
           </View>
         </View>
-        <TouchableOpacity style={styles.subHeader} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.subHeader}
+          activeOpacity={0.8}
+          onPress={() => router.push("/screens/finances/market")}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir Mercado"
+        >
           <View style={styles.subHeaderContent}>
             <Text style={styles.subText}>Dólar:</Text>
             {dollarLoading && (

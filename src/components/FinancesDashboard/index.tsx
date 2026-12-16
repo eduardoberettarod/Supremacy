@@ -9,6 +9,9 @@ import { useSalary } from '@/hooks/useSalary';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatCurrency } from '@/utils/currency';
+import { useFxQuotes } from '@/hooks/useMarketData';
+import { deltaColor } from '@/components/Market/ui';
+import { formatBRL, formatPercent } from '@/utils/marketFormat';
 
 type Feature = 'transactions' | 'recurring' | 'wishlist' | 'market' | 'categories';
 
@@ -18,7 +21,7 @@ const ROUTES: Record<Feature, Href | null> = {
   transactions: null,
   recurring: null,
   wishlist: null,
-  market: null,
+  market: '/screens/finances/market',
   categories: '/screens/finances/categories',
 };
 
@@ -40,7 +43,6 @@ const MOCK = {
   transactions: { income: 5, expense: 19 },
   recurring: { total: 6, pending: 2 },
   wishlist: { items: 8, total: 'R$ 4.850,00' },
-  market: { rate: 'R$ 5,42', change: '+0,35%' },
 };
 
 // Barra dividida em duas partes proporcionais
@@ -54,7 +56,9 @@ function SplitBar({ first, second }: { first: number; second: number }) {
 }
 
 export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
-  const { transactions, recurring, wishlist, market } = MOCK;
+  const { transactions, recurring, wishlist } = MOCK;
+  const { data: fxData } = useFxQuotes();
+  const usd = fxData?.quotes.find((quote) => quote.code === 'USD');
   const {
     categories: financialCategories,
     loaded: categoriesLoaded,
@@ -113,11 +117,15 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
           style={styles.narrow}
           title="Mercado"
           icon="chart-line"
-          value={market.rate}
+          value={usd ? formatBRL(usd.rate, 2) : '—'}
           caption="USD/BRL"
           onPress={() => open('market')}
         >
-          <Text style={styles.change}>{market.change} hoje</Text>
+          <Text style={[styles.change, { color: deltaColor(usd?.changePercent) }]}>
+            {usd && usd.changePercent !== null
+              ? `${formatPercent(usd.changePercent)} ${usd.delayed ? 'no último dia útil' : 'hoje'}`
+              : 'Ver cotações'}
+          </Text>
         </FinanceCard>
       </View>
 
@@ -231,7 +239,7 @@ const styles = StyleSheet.create({
   narrow: { flex: 4, minHeight: 156 },
   bar: { flexDirection: 'row', gap: 3 },
   segment: { height: 4, borderRadius: 2 },
-  change: { fontFamily: fonts.medium, fontSize: 13, color: colors.dolar },
+  change: { fontFamily: fonts.medium, fontSize: 13 },
   total: { fontFamily: fonts.semibold, fontSize: 18, color: colors.finances.light },
   retry: { alignSelf: 'flex-start', paddingVertical: 4 },
   retryText: { color: colors.finances.light, fontFamily: fonts.medium, fontSize: 13 },
