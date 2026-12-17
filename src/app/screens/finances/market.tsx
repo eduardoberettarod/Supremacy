@@ -7,7 +7,7 @@ import CryptoSection from '@/components/Market/CryptoSection';
 import FxSection from '@/components/Market/FxSection';
 import IndicatorsSection from '@/components/Market/IndicatorsSection';
 import Overview from '@/components/Market/Overview';
-import { Notice } from '@/components/Market/ui';
+import { Notice, UnderlineTabs } from '@/components/Market/ui';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import Scroll from '@/components/Scroll';
 import type { RefreshSignal } from '@/hooks/useCachedResource';
@@ -16,7 +16,14 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatUpdated } from '@/utils/marketFormat';
 
+type Tab = 'crypto' | 'indicators';
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'crypto', label: 'Criptomoedas' },
+  { key: 'indicators', label: 'Indicadores do Brasil' },
+];
+
 export default function MarketScreen() {
+  const [tab, setTab] = useState<Tab>('crypto');
   const [signal, setSignal] = useState<RefreshSignal>({ force: 0, soft: 0 });
 
   // Atualiza ao voltar para a tela ou ao reabrir o app, respeitando o cache (TTL).
@@ -76,9 +83,15 @@ export default function MarketScreen() {
         {outdated && !loading && <Notice text="Parte dos dados está desatualizada ou indisponível. Toque em atualizar para tentar de novo." />}
 
         <Overview fx={fx} fxMonth={fxMonth} crypto={crypto} bcb={bcb} ibov={ibov} />
-        <FxSection quotes={fx} refresh={signal} />
-        <CryptoSection quotes={crypto} refresh={signal} />
-        <IndicatorsSection bcb={bcb} ibov={ibov} ibovLoading={ibov.loading} />
+        <FxSection quotes={fx} />
+        <View style={styles.tabs}>
+          <UnderlineTabs items={TABS} value={tab} onChange={setTab} />
+        </View>
+        {tab === 'crypto' ? (
+          <CryptoSection quotes={crypto} />
+        ) : (
+          <IndicatorsSection bcb={bcb} ibov={ibov} ibovLoading={ibov.loading} />
+        )}
 
         <Text style={styles.sources}>
           Câmbio: AwesomeAPI e Banco Central Europeu (Frankfurter). Criptomoedas: CoinGecko. Selic, CDI e IPCA: Banco Central do Brasil.
@@ -91,6 +104,7 @@ export default function MarketScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
+  tabs: { marginTop: 36 },
   refresh: {
     width: 44,
     height: 44,

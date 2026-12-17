@@ -1,12 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { ActivityIndicator, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import type { Point } from '@/services/market/types';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
-import { formatAxisDate, formatDateBr, formatPercent, formatDayMonth, formatClock } from '@/utils/marketFormat';
-import { deltaColor } from './ui';
+import { formatAxisDate, formatDateBr, formatDayMonth, formatClock } from '@/utils/marketFormat';
+import { DeltaValue } from './ui';
 
 export type ChartSeries = { key: string; label: string; color: string; points: Point[] };
 
@@ -42,9 +42,17 @@ function buildPath(points: Point[], x: (t: number) => number, y: (v: number) => 
   return d;
 }
 
+function buildAreaPath(points: Point[], x: (t: number) => number, y: (v: number) => number, bottom: number, step: boolean): string {
+  const line = buildPath(points, x, y, step);
+  const first = points[0];
+  const last = points[points.length - 1];
+  return `${line}L${x(last.t).toFixed(1)} ${bottom}L${x(first.t).toFixed(1)} ${bottom}Z`;
+}
+
 export default function MarketChart({ series, formatValue, height = 150, step = false, loading, error, compact, showRange }: Props) {
   const [width, setWidth] = useState(0);
   const [touchX, setTouchX] = useState<number | null>(null);
+  const gradientPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   const usable = useMemo(() => series.filter((item) => item.points.length >= 2), [series]);
 
@@ -96,19 +104,12 @@ export default function MarketChart({ series, formatValue, height = 150, step = 
       {!compact && (
         <View style={local.readout} accessibilityLiveRegion="polite">
           {single ? (
-            <>
+            <View style={local.singleReadout}>
               <Text style={local.readoutValue}>{formatValue(marks[0].point.v)}</Text>
-              <Text style={local.muted}>
-                {touchT === null ? (
-                  <>
-                    <Text style={{ color: deltaColor(periodChange) }}>{formatPercent(periodChange)}</Text>
-                    {' no período'}
-                  </>
-                ) : (
-                  dateLabel(readoutT)
-                )}
-              </Text>
-            </>
+              {touchT === null
+                ? <DeltaValue value={periodChange} size={11} />
+                : <Text style={local.muted}>{dateLabel(readoutT)}</Text>}
+            </View>
           ) : (
             <>
               <Text style={local.muted}>{touchT === null ? 'Variação desde o início do período' : dateLabel(readoutT)}</Text>
@@ -139,9 +140,32 @@ export default function MarketChart({ series, formatValue, height = 150, step = 
       >
         {width > 0 && (
           <Svg width={width} height={height}>
+            <Defs>
+              {usable.map((item, index) => (
+                <LinearGradient
+                  key={`${item.key}-gradient`}
+                  id={`${gradientPrefix}-${index}`}
+                  x1="0%"
+                  y1="0%"
+                  x2="0%"
+                  y2="100%"
+                >
+                  <Stop offset="0%" stopColor={item.color} stopOpacity={usable.length === 1 ? 0.18 : 0.06} />
+                  <Stop offset="100%" stopColor={item.color} stopOpacity={0} />
+                </LinearGradient>
+              ))}
+            </Defs>
             {touchT !== null && (
               <Line x1={x(readoutT)} x2={x(readoutT)} y1={PAD_TOP} y2={height - PAD_BOTTOM} stroke={colors.surface.borderStrong} strokeWidth={1} />
             )}
+            {usable.map((item, index) => (
+              <Path
+                key={`${item.key}-area`}
+                d={buildAreaPath(item.points, x, y, height - PAD_BOTTOM, step)}
+                fill={`url(#${gradientPrefix}-${index})`}
+                stroke="none"
+              />
+            ))}
             {usable.map((item) => (
               <Path
                 key={item.key}
@@ -178,8 +202,9 @@ export default function MarketChart({ series, formatValue, height = 150, step = 
 const local = StyleSheet.create({
   wrap: { gap: 8 },
   empty: { alignItems: 'center', justifyContent: 'center' },
-  readout: { gap: 2, minHeight: 44 },
-  readoutValue: { color: colors.white, fontFamily: fonts.semibold, fontSize: 22, fontVariant: ['tabular-nums'] },
+  readout: { minHeight: 24, justifyContent: 'center' },
+  singleReadout: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  readoutValue: { color: colors.white, fontFamily: fonts.medium, fontSize: 14, fontVariant: ['tabular-nums'] },
   muted: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 12 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 2 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
