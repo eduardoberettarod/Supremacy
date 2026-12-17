@@ -40,7 +40,7 @@ export default function CategoryCarousel({ value, onChange }: Props) {
 const styles = StyleSheet.create({
   // ocupa até as bordas da tela, compensando o paddingHorizontal do Scroll
   // flexGrow: 0 evita que o ScrollView horizontal ocupe a altura restante da tela
-  scroll: { flexGrow: 0, marginHorizontal: -16, marginTop: 20 },
+  scroll: { flexGrow: 0, marginHorizontal: -16 },
   content: { gap: 6, paddingHorizontal: 16 },
   tab: { height: 36, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.black },
   selected: { backgroundColor: colors.onyx },

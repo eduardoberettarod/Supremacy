@@ -195,7 +195,7 @@ const local = StyleSheet.create({
   cardTitle: { color: colors.white, fontFamily: fonts.semibold, fontSize: 14 },
   cardCaption: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 11 },
   cardBottom: { gap: 2 },
-  cardValue: { color: colors.white, fontFamily: fonts.medium, fontSize: 17, fontVariant: ['tabular-nums'] },
+  cardValue: { color: colors.white, fontFamily: fonts.medium, fontSize: 17, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   cardDeltaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cardDetail: { color: colors.gray[500], fontFamily: fonts.medium, fontSize: 11 },
 });

@@ -50,10 +50,10 @@ export default function WishDetailScreen() {
   if (!item) {
     return (
       <Scroll>
-        <FinanceScreenHeader title="Desejo" />
+        <FinanceScreenHeader title="Meta" />
         <StateView
           loading={!loaded && loading}
-          message={error ?? 'Desejo não encontrado.'}
+          message={error ?? 'Meta não encontrada.'}
           action={error ? 'Tentar novamente' : 'Voltar'}
           onAction={error ? reload : router.back}
         />
@@ -165,7 +165,7 @@ export default function WishDetailScreen() {
         )}
 
         <View style={styles.grid}>
-          <Stat label="Preço desejado" value={formatCurrency(item.price)} />
+          <Stat label="Preço da meta" value={formatCurrency(item.price)} />
           {!purchased && <Stat label="Falta" value={formatCurrency(Math.max(item.price - item.saved, 0))} />}
           <Stat
             label="Data da compra"
@@ -178,7 +178,7 @@ export default function WishDetailScreen() {
 
         {!purchased && (
           <>
-            {!plan && <Text style={styles.note}>Defina preço e prazo em "Editar desejo" para ver o planejamento.</Text>}
+            {!plan && <Text style={styles.note}>Defina preço e prazo em "Editar meta" para ver o planejamento.</Text>}
             {plan && schedule?.overdue && plan.remaining > 0 && (
               <Text style={styles.warning}>O prazo passou. O valor mensal considera 1 mês; ajuste o prazo se quiser.</Text>
             )}

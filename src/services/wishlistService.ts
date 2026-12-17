@@ -46,7 +46,7 @@ function failure(error: { message: string; code?: string }, action: string): Err
   if (error.message.includes('saved_amount')) {
     return new Error('Falta a coluna saved_amount em wishlist_items. Rode o SQL da Wishlist no Supabase.');
   }
-  if (error.code === 'PGRST116') return new Error('Desejo não encontrado ou já alterado.');
+  if (error.code === 'PGRST116') return new Error('Meta não encontrada ou já alterada.');
   return new Error(`Falha ao ${action}: ${error.message}`);
 }
 
@@ -83,7 +83,7 @@ export async function fetchWishlist(userId: string): Promise<WishlistItem[]> {
     .eq('user_id', userId)
     .in('status', ['wanted', 'purchased'])
     .order('created_at', { ascending: false });
-  if (error) throw failure(error, 'carregar a Wishlist');
+  if (error) throw failure(error, 'carregar as metas');
   return (data as unknown as Row[]).map((row) => toItem(userId, row));
 }
 
@@ -98,7 +98,7 @@ export async function createWish(userId: string, input: WishlistInput): Promise<
     })
     .select(COLUMNS)
     .single();
-  if (error) throw failure(error, 'criar o desejo');
+  if (error) throw failure(error, 'criar a meta');
   return toItem(userId, data as unknown as Row);
 }
 
@@ -115,7 +115,7 @@ export function updateWish(userId: string, id: string, input: WishlistInput, res
   const schedule = reschedule
     ? { target_months: input.months, target_purchase_date: addMonthsKey(input.months) }
     : {};
-  return patch(userId, id, { ...columnsFrom(input), ...schedule }, 'salvar o desejo');
+  return patch(userId, id, { ...columnsFrom(input), ...schedule }, 'salvar a meta');
 }
 
 // Total acumulado (substitui o anterior, não soma).
@@ -228,5 +228,5 @@ export async function deleteWish(userId: string, id: string): Promise<void> {
     if (history.error) throw failure(history.error, 'excluir o histórico de preços');
     ({ error } = await remove());
   }
-  if (error) throw failure(error, 'excluir o desejo');
+  if (error) throw failure(error, 'excluir a meta');
 }

@@ -141,7 +141,7 @@ export default function WishForm({ initial, onSubmit }: Props) {
 
       {!!error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
 
-      <Button label={initial ? 'Salvar alterações' : 'Adicionar desejo'} onPress={submit} disabled={!valid} busy={saving} />
+      <Button label={initial ? 'Salvar alterações' : 'Adicionar meta'} onPress={submit} disabled={!valid} busy={saving} />
     </View>
   );
 }

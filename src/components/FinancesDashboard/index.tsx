@@ -170,7 +170,7 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
 
         <FinanceCard
           style={styles.wide}
-          title="Wishlist"
+          title="Metas"
           icon="heart-outline"
           value={wishlist.loaded ? String(activeWishes.length) : wishlist.error ? '—' : '...'}
           unit={activeWishes.length === 1 ? 'produto' : 'produtos'}

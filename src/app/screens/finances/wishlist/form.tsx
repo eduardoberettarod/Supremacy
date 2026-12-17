@@ -15,15 +15,15 @@ export default function WishFormScreen() {
   const { items, loaded, loading, error, create, update, reload } = useWishlist();
   const item = items.find((current) => current.id === id);
   const warnImage = () =>
-    Alert.alert('Imagem não salva', 'O desejo foi salvo, mas a imagem não. Tente adicioná-la em "Editar desejo".');
+    Alert.alert('Imagem não salva', 'A meta foi salva, mas a imagem não. Tente adicioná-la em "Editar meta".');
 
   return (
     <Scroll>
-      <FinanceScreenHeader title={id ? 'Editar desejo' : 'Novo desejo'} />
+      <FinanceScreenHeader title={id ? 'Editar meta' : 'Nova meta'} />
       {id && !item ? (
         <StateView
           loading={!loaded && loading}
-          message={error ?? 'Desejo não encontrado.'}
+          message={error ?? 'Meta não encontrada.'}
           action={error ? 'Tentar novamente' : 'Voltar'}
           onAction={error ? reload : router.back}
         />
