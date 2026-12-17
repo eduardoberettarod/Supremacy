@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { ReactNode } from "react";
+import { ComponentRef, ReactNode, Ref } from "react";
 import { View, ViewStyle } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +12,7 @@ type Props = {
   nav?: boolean;
   overlay?: ReactNode;
   includeBottomInset?: boolean;
+  scrollRef?: Ref<ComponentRef<typeof KeyboardAwareScrollView>>; // para rolar a tela por código
 };
 
 // Container de rolagem padrão das telas, que ajusta o espaçamento conforme as áreas seguras e a presença da barra de navegação, e evita que o teclado cubra os inputs.
@@ -21,6 +22,7 @@ export default function Scroll({
   nav = false,
   overlay,
   includeBottomInset = true,
+  scrollRef,
 }: Props) {
 
   const insets = useSafeAreaInsets();
@@ -38,6 +40,7 @@ export default function Scroll({
       <StatusBar style="light" />
 
       <KeyboardAwareScrollView
+        ref={scrollRef}
         bottomOffset={30}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled={true}

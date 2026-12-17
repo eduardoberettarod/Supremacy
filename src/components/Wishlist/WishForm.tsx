@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
 import MoneyInput from '@/components/Wishlist/MoneyInput';
 import WishImage from '@/components/Wishlist/WishImage';
 import { Button } from '@/components/Wishlist/ui';
+import { WISH_CATEGORIES, wishCategoryOf } from '@/constants/wishCategories';
 import type { WishlistInput, WishlistItem } from '@/services/wishlistService';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
@@ -12,11 +13,8 @@ import { centsToNumber } from '@/utils/currency';
 import { errorMessage } from '@/utils/errors';
 import { monthsUntil } from '@/utils/wishlistPlan';
 
-const SUGGESTIONS = ['Eletrônicos', 'Casa', 'Vestuário', 'Lazer', 'Estudos', 'Saúde'];
-
 type Props = {
   initial?: WishlistItem;
-  categories: string[]; // categorias já usadas pelo usuário
   onSubmit: (input: WishlistInput, reschedule: boolean, imageSource: string | null) => Promise<void>;
 };
 
@@ -34,7 +32,7 @@ function Field({ label, style, ...rest }: TextInputProps & { label: string }) {
   );
 }
 
-export default function WishForm({ initial, categories, onSubmit }: Props) {
+export default function WishForm({ initial, onSubmit }: Props) {
   // Na edição, o prazo mostrado é o que ainda falta.
   const [initialMonths] = useState(() =>
     initial?.targetDate
@@ -52,7 +50,6 @@ export default function WishForm({ initial, categories, onSubmit }: Props) {
 
   const price = centsToNumber(digits);
   const valid = name.trim() !== '' && category.trim() !== '' && price > 0 && Number(months) > 0;
-  const options = Array.from(new Set([...categories.filter(Boolean), ...SUGGESTIONS]));
 
   const pickImage = async () => {
     try {
@@ -105,28 +102,23 @@ export default function WishForm({ initial, categories, onSubmit }: Props) {
       </View>
 
       <View style={styles.section}>
-        <Field
-          label="Categoria"
-          placeholder="Digite ou escolha abaixo"
-          value={category}
-          onChangeText={setCategory}
-          maxLength={30}
-        />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <View style={styles.chips}>
-            {options.map((option) => (
+        <Text style={styles.label}>Categoria</Text>
+        <View style={styles.chips}>
+          {WISH_CATEGORIES.map((option) => {
+            const selected = category !== '' && option === wishCategoryOf(category);
+            return (
               <Pressable
                 key={option}
                 onPress={() => setCategory(option)}
                 accessibilityRole="button"
-                accessibilityState={{ selected: option === category }}
-                style={[styles.chip, option === category && styles.chipSelected]}
+                accessibilityState={{ selected }}
+                style={[styles.chip, selected && styles.chipSelected]}
               >
-                <Text style={[styles.chipText, option === category && styles.chipTextSelected]}>{option}</Text>
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{option}</Text>
               </Pressable>
-            ))}
-          </View>
-        </ScrollView>
+            );
+          })}
+        </View>
       </View>
 
       <Field
@@ -173,9 +165,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   multiline: { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' },
-  chips: { flexDirection: 'row', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: colors.surface.border },
-  chipSelected: { borderColor: colors.finances.medium, backgroundColor: colors.surface.raised },
+  chipSelected: { borderColor: colors.surface.borderStrong, backgroundColor: colors.onyx },
   chipText: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 12 },
   chipTextSelected: { color: colors.white },
   error: { color: colors.red[300], fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },

@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import Scroll from '@/components/Scroll';
+import CategoryCarousel, { ALL_CATEGORIES } from '@/components/Wishlist/CategoryCarousel';
 import WishCard from '@/components/Wishlist/WishCard';
 import { StateView } from '@/components/Wishlist/ui';
+import { wishCategoryOf } from '@/constants/wishCategories';
 import { useWishlist } from '@/hooks/useWishlist';
 import type { WishlistItem } from '@/services/wishlistService';
 import { colors } from '@/theme/colors';
@@ -27,17 +29,22 @@ const remainingMonths = (item: WishlistItem) =>
 export default function WishlistScreen() {
   const router = useRouter();
   const { items, loaded, loading, error, reload } = useWishlist();
+  const [category, setCategory] = useState(ALL_CATEGORIES);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  // O resumo considera todos os desejos; o filtro vale só para a lista.
   const active = items.filter((item) => item.status === 'wanted');
-  const purchased = items.filter((item) => item.status === 'purchased');
+  const visible = items.filter((item) => category === ALL_CATEGORIES || wishCategoryOf(item.category) === category);
+  const wanted = visible.filter((item) => item.status === 'wanted');
+  const purchased = visible.filter((item) => item.status === 'purchased');
   const total = active.reduce((sum, item) => sum + Math.round(item.price * 100), 0) / 100;
   const near = active.filter((item) => savingsProgress(item.saved, item.price) >= NEAR_GOAL_RATIO).length;
 
   // Destaque: quem tem o maior progresso (só quando já há algo guardado).
-  const featured = active.reduce<WishlistItem | null>((best, item) => {
+  const featured = wanted.reduce<WishlistItem | null>((best, item) => {
     const progress = savingsProgress(item.saved, item.price);
     return progress > (best ? savingsProgress(best.saved, best.price) : 0) ? item : best;
   }, null);
-  const others = active
+  const others = wanted
     .filter((item) => item.id !== featured?.id)
     .sort((a, b) => remainingMonths(a) - remainingMonths(b));
   const groups = HORIZONS.map((horizon, index) => ({
@@ -77,6 +84,7 @@ export default function WishlistScreen() {
         }
       />
       <Text style={styles.description}>Seus objetivos de compra em um só lugar.</Text>
+      <CategoryCarousel value={category} onChange={setCategory} />
 
       {!loaded ? (
         <StateView loading={loading} message={error ?? undefined} action="Tentar novamente" onAction={reload} />
@@ -84,7 +92,16 @@ export default function WishlistScreen() {
         <View style={styles.content}>
           {!!error && <StateView message={error} action="Tentar novamente" onAction={reload} />}
 
-          {/* Total em destaque à esquerda, contadores empilhados à direita */}
+          <Pressable
+            onPress={() => setSummaryOpen((open) => !open)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: summaryOpen }}
+            style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
+          >
+            <Text style={styles.toggleText}>{summaryOpen ? 'Ocultar resumo' : 'Ver resumo'}</Text>
+          </Pressable>
+
+          {summaryOpen && (
           <View style={styles.summary}>
             <View style={[styles.stat, styles.totalStat]}>
               <Text style={styles.statLabel}>Valor total dos desejos</Text>
@@ -101,6 +118,9 @@ export default function WishlistScreen() {
               </View>
             </View>
           </View>
+          )}
+
+          {items.length > 0 && visible.length === 0 && <StateView message="Nenhum desejo nesta categoria." />}
 
           {items.length === 0 && (
             <StateView message="Nenhum desejo cadastrado ainda." action="Adicionar desejo" onAction={add} />
@@ -132,7 +152,17 @@ const styles = StyleSheet.create({
   add: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   description: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13, marginTop: 14 },
-  content: { gap: 24, marginTop: 20 },
+  content: { gap: 20, marginTop: 16 },
+  toggle: {
+    alignSelf: 'flex-end',
+    height: 34,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: colors.surface.border,
+  },
+  toggleText: { color: colors.gray[300], fontFamily: fonts.medium, fontSize: 12 },
   summary: { flexDirection: 'row', gap: 10 },
   stat: {
     borderRadius: 20,

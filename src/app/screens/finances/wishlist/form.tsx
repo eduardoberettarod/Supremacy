@@ -31,7 +31,6 @@ export default function WishFormScreen() {
         <WishForm
           key={item?.id ?? 'new'}
           initial={item}
-          categories={items.map((current) => current.category)}
           onSubmit={async (input, reschedule, image) => {
             const result = item
               ? await update(item.id, input, reschedule, image)

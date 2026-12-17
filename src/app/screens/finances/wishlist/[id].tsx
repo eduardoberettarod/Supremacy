@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { ComponentRef, useRef, useState } from 'react';
 import { Alert, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import type { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ProgressBar from '@/components/ProgressBar';
@@ -22,14 +24,13 @@ import { buildWishlistPlan, monthsUntil, percentLabel, savingsProgress } from '@
 const dateLabel = (key: string) => key.split('-').reverse().join('/');
 const monthsLabel = (months: number) => `${months} ${months === 1 ? 'mês' : 'meses'}`;
 
+// Mesma linguagem do dropdown de módulos: só texto, fundo escuro no toque.
 function MenuOption({
-  icon,
   label,
   onPress,
   danger = false,
   disabled = false,
 }: {
-  icon: keyof typeof MaterialCommunityIcons.glyphMap;
   label: string;
   onPress: () => void;
   danger?: boolean;
@@ -40,20 +41,18 @@ function MenuOption({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.menuOption, (pressed || disabled) && styles.menuOptionDim]}
+      style={({ pressed }) => [styles.menuOption, pressed && styles.menuOptionPressed, disabled && styles.dim]}
     >
-      <MaterialCommunityIcons name={icon} size={19} color={danger ? colors.red[300] : colors.gray[300]} />
       <Text style={[styles.menuOptionLabel, danger && styles.menuOptionDanger]}>{label}</Text>
     </Pressable>
   );
 }
 
-function Line({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.line}>
-      <Text style={styles.lineLabel}>{label}</Text>
-      <Text style={styles.lineValue}>{value}</Text>
+    <View style={styles.stat}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
     </View>
   );
 }
@@ -67,6 +66,7 @@ export default function WishDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [buying, setBuying] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const scrollRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null);
   const item = items.find((current) => current.id === id);
 
   if (!item) {
@@ -127,8 +127,11 @@ export default function WishDetailScreen() {
       },
     ]);
 
+  // O painel de compra é o último bloco: rola até o fim quando ele aparece ou cresce.
+  const revealPanel = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+
   return (
-    <Scroll>
+    <Scroll scrollRef={scrollRef}>
       <FinanceScreenHeader
         title={item.name}
         subtitle={item.category || undefined}
@@ -141,16 +144,15 @@ export default function WishDetailScreen() {
                 accessibilityLabel="Mais opções"
                 accessibilityState={{ expanded: menuOpen }}
                 hitSlop={8}
-                style={({ pressed }) => [styles.menuButton, pressed && styles.menuOptionDim]}
+                style={({ pressed }) => [styles.menuButton, pressed && styles.dim]}
               >
                 <MaterialCommunityIcons name="dots-vertical" size={22} color={colors.white} />
               </Pressable>
               {menuOpen && (
-                <View style={styles.menu}>
+                <Animated.View entering={FadeInUp.duration(180)} exiting={FadeOutUp.duration(120)} style={styles.menu}>
                   {!purchased && (
                     <MenuOption
-                      icon="shopping-outline"
-                      label="Comprei"
+                      label="Já comprei"
                       disabled={busy}
                       onPress={() => {
                         setMenuOpen(false);
@@ -159,7 +161,6 @@ export default function WishDetailScreen() {
                     />
                   )}
                   <MenuOption
-                    icon="pencil-outline"
                     label="Editar"
                     disabled={busy}
                     onPress={() => {
@@ -167,8 +168,8 @@ export default function WishDetailScreen() {
                       router.push({ pathname: '/screens/finances/wishlist/form', params: { id: item.id } });
                     }}
                   />
+                  <View style={styles.menuDivider} />
                   <MenuOption
-                    icon="trash-can-outline"
                     label="Excluir"
                     danger
                     disabled={busy}
@@ -177,7 +178,7 @@ export default function WishDetailScreen() {
                       confirmDelete();
                     }}
                   />
-                </View>
+                </Animated.View>
               )}
             </View>
           ) : undefined
@@ -188,42 +189,41 @@ export default function WishDetailScreen() {
         <WishImage uri={item.imageUri} style={styles.image} iconSize={48} />
         {!!item.description && <Text style={styles.description}>{item.description}</Text>}
 
-        <View style={styles.card}>
-          <Text style={styles.cardLabel}>{purchased ? 'Compra concluída' : 'Já economizado'}</Text>
-          <Text style={styles.big} numberOfLines={1} adjustsFontSizeToFit>
-            {formatCurrency(purchased ? item.price : item.saved)}
-          </Text>
-          {purchased ? (
-            !!item.purchasedAt && (
-              <Text style={styles.note}>Comprado em {new Date(item.purchasedAt).toLocaleDateString('pt-BR')}</Text>
-            )
-          ) : (
-            <>
-              <ProgressBar progress={progress} color={colors.finances.medium} />
-              <Text style={styles.note}>{percentLabel(progress)} de {formatCurrency(item.price)}</Text>
-            </>
+        <View style={styles.summary}>
+          <Text style={styles.statLabel}>{purchased ? 'Compra concluída' : 'Já economizado'}</Text>
+          <View style={styles.amountRow}>
+            <Text style={styles.big} numberOfLines={1} adjustsFontSizeToFit>
+              {formatCurrency(purchased ? item.price : item.saved)}
+            </Text>
+            {!purchased && <Text style={styles.percent}>{percentLabel(progress)}</Text>}
+          </View>
+          {!purchased && <ProgressBar progress={progress} color={colors.finances.medium} />}
+          {purchased && !!item.purchasedAt && (
+            <Text style={styles.note}>Comprado em {new Date(item.purchasedAt).toLocaleDateString('pt-BR')}</Text>
           )}
         </View>
 
-        <View style={styles.card}>
-          <Line label="Preço desejado" value={formatCurrency(item.price)} />
-          <Line
-            label="Prazo de compra"
-            value={item.targetDate ? dateLabel(item.targetDate) : item.targetMonths ? monthsLabel(item.targetMonths) : 'Não definido'}
-          />
-          {!purchased && (
-            <>
-              <Line label="Valor restante" value={formatCurrency(Math.max(item.price - item.saved, 0))} />
-              {plan && schedule && (
-                <>
-                  <Line label="Meses até a compra" value={schedule.overdue ? 'Prazo vencido' : monthsLabel(schedule.months)} />
-                  <Line label="Guardar por mês" value={formatCurrency(plan.monthlySaving)} />
-                  {plan.incomePercent !== null && (
-                    <Line label="Da sua renda mensal" value={formatPercent(plan.incomePercent)} />
-                  )}
-                </>
+        {!purchased && plan && (
+          <View style={styles.monthly}>
+            <View style={styles.monthlyText}>
+              <Text style={styles.statLabel}>Guardar por mês</Text>
+              {plan.incomePercent !== null && (
+                <Text style={styles.note}>{formatPercent(plan.incomePercent)} da sua renda</Text>
               )}
-            </>
+            </View>
+            <Text style={styles.monthlyValue}>{formatCurrency(plan.monthlySaving)}</Text>
+          </View>
+        )}
+
+        <View style={styles.grid}>
+          <Stat label="Preço desejado" value={formatCurrency(item.price)} />
+          {!purchased && <Stat label="Falta" value={formatCurrency(Math.max(item.price - item.saved, 0))} />}
+          <Stat
+            label="Data da compra"
+            value={item.targetDate ? dateLabel(item.targetDate) : item.targetMonths ? monthsLabel(item.targetMonths) : 'Não definida'}
+          />
+          {!purchased && schedule && (
+            <Stat label="Tempo restante" value={schedule.overdue ? 'Prazo vencido' : monthsLabel(schedule.months)} />
           )}
         </View>
 
@@ -258,14 +258,16 @@ export default function WishDetailScreen() {
             <Button label="Cancelar" variant="secondary" onPress={() => setDraft(null)} disabled={busy} />
           </View>
         ) : buying && !purchased ? (
-          <PurchasePanel
-            price={item.price}
-            busy={busy}
-            onCancel={() => setBuying(false)}
-            onConfirm={async (input) => {
-              if (await run(() => purchase(item, input))) setBuying(false);
-            }}
-          />
+          <View onLayout={revealPanel}>
+            <PurchasePanel
+              price={item.price}
+              busy={busy}
+              onCancel={() => setBuying(false)}
+              onConfirm={async (input) => {
+                if (await run(() => purchase(item, input))) setBuying(false);
+              }}
+            />
+          </View>
         ) : (
           <>
             {!purchased && (
@@ -276,6 +278,15 @@ export default function WishDetailScreen() {
               />
             )}
           </>
+        )}
+
+        {/* toque fora fecha o menu */}
+        {menuOpen && (
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setMenuOpen(false)}
+            accessibilityLabel="Fechar menu"
+          />
         )}
       </View>
     </Scroll>
@@ -295,12 +306,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface.card,
   },
   cardLabel: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13 },
-  big: { color: colors.white, fontFamily: fonts.bold, fontSize: 34 },
+  big: { flexShrink: 1, color: colors.white, fontFamily: fonts.bold, fontSize: 36 },
   note: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12 },
   warning: { color: colors.orange[300], fontFamily: fonts.regular, fontSize: 13, lineHeight: 19 },
-  line: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  lineLabel: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 14 },
-  lineValue: { flexShrink: 1, color: colors.white, fontFamily: fonts.semibold, fontSize: 14, textAlign: 'right' },
+  summary: { gap: 8 },
+  amountRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 },
+  percent: { color: colors.finances.light, fontFamily: fonts.semibold, fontSize: 18, marginBottom: 6 },
+  monthly: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: colors.onyx,
+  },
+  monthlyText: { gap: 2 },
+  monthlyValue: { color: colors.white, fontFamily: fonts.bold, fontSize: 22 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  stat: { width: '50%', gap: 4, paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.surface.border },
+  statLabel: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 12 },
+  statValue: { color: colors.white, fontFamily: fonts.medium, fontSize: 16, paddingRight: 8 },
   menuAnchor: { position: 'relative', zIndex: 10, elevation: 10 },
   menuButton: {
     width: 40,
@@ -314,19 +340,22 @@ const styles = StyleSheet.create({
   },
   menu: {
     position: 'absolute',
-    top: 46,
+    top: 48,
     right: 0,
-    width: 176,
-    paddingVertical: 6,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.surface.borderStrong,
-    backgroundColor: colors.surface.raised,
+    width: 168,
+    gap: 4,
+    padding: 6,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: colors.gray[800],
+    backgroundColor: colors.gray[900],
     zIndex: 11,
     elevation: 12,
   },
-  menuOption: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 },
-  menuOptionDim: { opacity: 0.6 },
+  menuOption: { height: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14 },
+  menuOptionPressed: { backgroundColor: colors.black },
+  menuDivider: { height: StyleSheet.hairlineWidth, marginHorizontal: 14, backgroundColor: colors.gray[800] },
+  dim: { opacity: 0.6 },
   menuOptionLabel: { color: colors.white, fontFamily: fonts.medium, fontSize: 14 },
   menuOptionDanger: { color: colors.red[300] },
 });
