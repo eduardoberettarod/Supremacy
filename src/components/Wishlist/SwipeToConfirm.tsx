@@ -6,7 +6,6 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   interpolate,
-  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -17,22 +16,27 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
-const HEIGHT = 62;
-const THUMB = 50;
-const PADDING = (HEIGHT - THUMB) / 2;
+type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
+
+const HEIGHT = 68;
+const BORDER = 1;
+const PADDING = 6; // respiro entre a borda do trilho e o botão
+const THUMB = HEIGHT - BORDER * 2 - PADDING * 2;
 const THRESHOLD = 0.85; // fração do trilho que precisa ser percorrida para confirmar
 
 type Props = {
   label: string;
+  icon: IconName;
   onComplete: () => void;
   disabled?: boolean;
 };
 
 // Botão "deslize para": a ação só acontece quando o círculo chega ao fim do trilho.
-// Ao completar, o trilho se preenche e o rótulo fica centralizado.
-export default function SwipeToConfirm({ label, onComplete, disabled = false }: Props) {
+// O círculo tem uma única cor, com um espaço de respiro em volta. Ao arrastar, o fundo vai
+// preenchendo o trilho atrás do círculo; ao completar, o ícone fica centralizado no botão.
+export default function SwipeToConfirm({ label, icon, onComplete, disabled = false }: Props) {
   const [width, setWidth] = useState(0);
-  const maxX = Math.max(width - THUMB - PADDING * 2, 0);
+  const maxX = Math.max(width - BORDER * 2 - THUMB - PADDING * 2, 0);
   const x = useSharedValue(0);
   const done = useSharedValue(0);
 
@@ -55,7 +59,7 @@ export default function SwipeToConfirm({ label, onComplete, disabled = false }: 
       if (done.value === 1) return;
       if (x.value >= maxX * THRESHOLD) {
         x.value = withTiming(maxX, { duration: 120 });
-        done.value = withTiming(1, { duration: 220 }, (finished) => {
+        done.value = withTiming(1, { duration: 260 }, (finished) => {
           if (finished) scheduleOnRN(complete);
         });
       } else {
@@ -63,24 +67,20 @@ export default function SwipeToConfirm({ label, onComplete, disabled = false }: 
       }
     });
 
-  const progress = (value: number) => {
-    'worklet';
-    return maxX > 0 ? value / maxX : 0;
-  };
+  // O preenchimento tem a mesma cor do círculo: a borda esquerda fica fixa e o lado direito acompanha o dedo.
+  const thumbStyle = useAnimatedStyle(() => ({ width: THUMB + x.value }));
 
-  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-
-  // O preenchimento acompanha o círculo e, ao completar, cobre o trilho todo.
-  const fillStyle = useAnimatedStyle(() => ({
-    width: x.value + THUMB + PADDING * 2,
-    backgroundColor: interpolateColor(done.value, [0, 1], [colors.finances.dark, colors.finances.light]),
+  // O ícone fica na ponta do preenchimento e, ao completar, vai para o centro do botão.
+  const iconBoxStyle = useAnimatedStyle(() => ({
+    left: x.value * (1 - done.value) + (maxX / 2) * done.value,
   }));
 
   const idleStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress(x.value), [0, 0.5], [1, 0], Extrapolation.CLAMP),
+    opacity: interpolate(maxX > 0 ? x.value / maxX : 0, [0, 0.5], [1, 0], Extrapolation.CLAMP),
   }));
 
-  const doneStyle = useAnimatedStyle(() => ({ opacity: done.value }));
+  const iconStyle = useAnimatedStyle(() => ({ opacity: 1 - done.value }));
+  const checkStyle = useAnimatedStyle(() => ({ opacity: done.value }));
 
   return (
     <View
@@ -94,23 +94,25 @@ export default function SwipeToConfirm({ label, onComplete, disabled = false }: 
       accessibilityActions={[{ name: 'activate', label }]}
       onAccessibilityAction={() => !disabled && complete()}
     >
-      <Animated.View pointerEvents="none" style={[styles.fill, fillStyle]} />
-
       <Animated.View pointerEvents="none" style={[styles.idle, idleStyle]}>
         <Text style={styles.label} numberOfLines={1}>{label}</Text>
         <View style={styles.chevrons}>
-          <MaterialCommunityIcons name="chevron-right" size={14} color={colors.gray[500]} style={styles.faint} />
-          <MaterialCommunityIcons name="chevron-right" size={14} color={colors.gray[400]} style={styles.faint} />
-          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.finances.light} />
+          <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[700]} style={styles.faint} />
+          <MaterialCommunityIcons name="chevron-right" size={20} color={colors.gray[700]} />
         </View>
       </Animated.View>
 
-      <Animated.View pointerEvents="none" style={[styles.doneLabel, doneStyle]}>
-        <Text style={styles.doneText} numberOfLines={1}>{label}</Text>
-      </Animated.View>
-
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.thumb, thumbStyle]} />
+        <Animated.View style={[styles.thumb, thumbStyle]}>
+          <Animated.View pointerEvents="none" style={[styles.iconBox, iconBoxStyle]}>
+            <Animated.View style={[styles.iconLayer, iconStyle]}>
+              <MaterialCommunityIcons name={icon} size={26} color={colors.white} />
+            </Animated.View>
+            <Animated.View style={[styles.iconLayer, checkStyle]}>
+              <MaterialCommunityIcons name="check" size={28} color={colors.white} />
+            </Animated.View>
+          </Animated.View>
+        </Animated.View>
       </GestureDetector>
     </View>
   );
@@ -123,31 +125,43 @@ const styles = StyleSheet.create({
     borderRadius: HEIGHT / 2,
     overflow: 'hidden',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.surface.borderStrong,
-    backgroundColor: colors.surface.raised,
+    borderWidth: BORDER,
+    borderColor: colors.finances.dark,
+    backgroundColor: colors.surface.card,
   },
   disabled: { opacity: 0.5 },
-  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: HEIGHT / 2 },
   thumb: {
     position: 'absolute',
-    left: PADDING - 1,
+    left: PADDING,
+    top: PADDING,
     width: THUMB,
     height: THUMB,
     borderRadius: THUMB / 2,
-    backgroundColor: colors.finances.light,
+    backgroundColor: colors.finances.medium,
   },
+  iconBox: { position: 'absolute', top: 0, bottom: 0, width: THUMB },
+  iconLayer: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   idle: {
     ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    color: colors.white,
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  chevrons: {
+    position: 'absolute',
+    top: 0,
+    right: 14,
+    bottom: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: PADDING + THUMB + 10,
-    paddingRight: 14,
   },
-  label: { flexShrink: 1, color: colors.white, fontFamily: fonts.medium, fontSize: 13 },
-  chevrons: { flexDirection: 'row', alignItems: 'center' },
-  faint: { marginRight: -6 },
-  doneLabel: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  doneText: { color: colors.black, fontFamily: fonts.semibold, fontSize: 14 },
+  faint: { marginRight: -9 },
 });

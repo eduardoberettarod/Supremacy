@@ -7,8 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ProgressBar from '@/components/ProgressBar';
 import Scroll from '@/components/Scroll';
-import CircleAction from '@/components/Wishlist/CircleAction';
+import BuyButton from '@/components/Wishlist/BuyButton';
 import MoneyInput from '@/components/Wishlist/MoneyInput';
+import OptionsMenu from '@/components/Wishlist/OptionsMenu';
 import PurchasePanel from '@/components/Wishlist/PurchasePanel';
 import SwipeToConfirm from '@/components/Wishlist/SwipeToConfirm';
 import WishImage from '@/components/Wishlist/WishImage';
@@ -108,17 +109,27 @@ export default function WishDetailScreen() {
   const revealPanel = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
 
   const showActions = draft === null && !buying;
+  const showFooter = showActions && !purchased; // desejo já comprado não tem barra de ações
   const startUpdate = () => setDraft(item.saved ? String(Math.round(item.saved * 100)) : '');
 
   return (
     <View style={styles.screen}>
-    <Scroll scrollRef={scrollRef} style={showActions ? styles.withFooter : undefined}>
+    <Scroll scrollRef={scrollRef} style={showFooter ? styles.withFooter : undefined}>
       <FinanceScreenHeader
         title={item.name}
         subtitle={item.category || undefined}
         right={
           showActions ? (
-            <CircleAction icon="trash-can-outline" label="Excluir desejo" onPress={confirmDelete} disabled={busy} />
+            <OptionsMenu
+              disabled={busy}
+              options={[
+                {
+                  label: 'Editar',
+                  onPress: () => router.push({ pathname: '/screens/finances/wishlist/form', params: { id: item.id } }),
+                },
+                { label: 'Excluir', danger: true, onPress: confirmDelete },
+              ]}
+            />
           ) : undefined
         }
       />
@@ -210,16 +221,10 @@ export default function WishDetailScreen() {
       </View>
     </Scroll>
 
-    {showActions && (
+    {showFooter && (
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {!purchased && <SwipeToConfirm label="Atualizar economia" onComplete={startUpdate} disabled={busy} />}
-        <CircleAction
-          icon="square-edit-outline"
-          label="Editar desejo"
-          disabled={busy}
-          onPress={() => router.push({ pathname: '/screens/finances/wishlist/form', params: { id: item.id } })}
-        />
-        {!purchased && <CircleAction icon="shopping-outline" label="Já comprei" disabled={busy} onPress={() => setBuying(true)} />}
+        <SwipeToConfirm label="Atualizar economia" icon="piggy-bank-outline" onComplete={startUpdate} disabled={busy} />
+        <BuyButton label="Comprei" disabled={busy} onPress={() => setBuying(true)} />
       </View>
     )}
     </View>
@@ -228,7 +233,7 @@ export default function WishDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  withFooter: { paddingBottom: 72 }, // espaço para a barra de ações fixa
+  withFooter: { paddingBottom: 96 }, // espaço para a barra de ações fixa
   footer: {
     position: 'absolute',
     left: 0,
@@ -236,7 +241,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
     gap: 10,
     paddingTop: 12,
     paddingHorizontal: 16,
