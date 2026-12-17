@@ -1,15 +1,16 @@
 import React, { ComponentRef, useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Keyboard, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ProgressBar from '@/components/ProgressBar';
 import Scroll from '@/components/Scroll';
+import CircleAction from '@/components/Wishlist/CircleAction';
 import MoneyInput from '@/components/Wishlist/MoneyInput';
 import PurchasePanel from '@/components/Wishlist/PurchasePanel';
+import SwipeToConfirm from '@/components/Wishlist/SwipeToConfirm';
 import WishImage from '@/components/Wishlist/WishImage';
 import { Button, StateView } from '@/components/Wishlist/ui';
 import { useMonthlyIncome } from '@/hooks/useMonthlyIncome';
@@ -23,30 +24,6 @@ import { buildWishlistPlan, monthsUntil, percentLabel, savingsProgress } from '@
 
 const dateLabel = (key: string) => key.split('-').reverse().join('/');
 const monthsLabel = (months: number) => `${months} ${months === 1 ? 'mês' : 'meses'}`;
-
-// Mesma linguagem do dropdown de módulos: só texto, fundo escuro no toque.
-function MenuOption({
-  label,
-  onPress,
-  danger = false,
-  disabled = false,
-}: {
-  label: string;
-  onPress: () => void;
-  danger?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.menuOption, pressed && styles.menuOptionPressed, disabled && styles.dim]}
-    >
-      <Text style={[styles.menuOptionLabel, danger && styles.menuOptionDanger]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -62,10 +39,10 @@ export default function WishDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { items, loaded, loading, error, updateSaved, purchase, remove, reload } = useWishlist();
   const income = useMonthlyIncome();
+  const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<string | null>(null); // null = campo fechado
   const [busy, setBusy] = useState(false);
   const [buying, setBuying] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const scrollRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null);
   const item = items.find((current) => current.id === id);
 
@@ -130,57 +107,18 @@ export default function WishDetailScreen() {
   // O painel de compra é o último bloco: rola até o fim quando ele aparece ou cresce.
   const revealPanel = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
 
+  const showActions = draft === null && !buying;
+  const startUpdate = () => setDraft(item.saved ? String(Math.round(item.saved * 100)) : '');
+
   return (
-    <Scroll scrollRef={scrollRef}>
+    <View style={styles.screen}>
+    <Scroll scrollRef={scrollRef} style={showActions ? styles.withFooter : undefined}>
       <FinanceScreenHeader
         title={item.name}
         subtitle={item.category || undefined}
         right={
-          draft === null && !buying ? (
-            <View style={styles.menuAnchor}>
-              <Pressable
-                onPress={() => setMenuOpen((open) => !open)}
-                accessibilityRole="button"
-                accessibilityLabel="Mais opções"
-                accessibilityState={{ expanded: menuOpen }}
-                hitSlop={8}
-                style={({ pressed }) => [styles.menuButton, pressed && styles.dim]}
-              >
-                <MaterialCommunityIcons name="dots-vertical" size={22} color={colors.white} />
-              </Pressable>
-              {menuOpen && (
-                <Animated.View entering={FadeInUp.duration(180)} exiting={FadeOutUp.duration(120)} style={styles.menu}>
-                  {!purchased && (
-                    <MenuOption
-                      label="Já comprei"
-                      disabled={busy}
-                      onPress={() => {
-                        setMenuOpen(false);
-                        setBuying(true);
-                      }}
-                    />
-                  )}
-                  <MenuOption
-                    label="Editar"
-                    disabled={busy}
-                    onPress={() => {
-                      setMenuOpen(false);
-                      router.push({ pathname: '/screens/finances/wishlist/form', params: { id: item.id } });
-                    }}
-                  />
-                  <View style={styles.menuDivider} />
-                  <MenuOption
-                    label="Excluir"
-                    danger
-                    disabled={busy}
-                    onPress={() => {
-                      setMenuOpen(false);
-                      confirmDelete();
-                    }}
-                  />
-                </Animated.View>
-              )}
-            </View>
+          showActions ? (
+            <CircleAction icon="trash-can-outline" label="Excluir desejo" onPress={confirmDelete} disabled={busy} />
           ) : undefined
         }
       />
@@ -268,32 +206,42 @@ export default function WishDetailScreen() {
               }}
             />
           </View>
-        ) : (
-          <>
-            {!purchased && (
-              <Button
-                label="Atualizar economia"
-                onPress={() => setDraft(item.saved ? String(Math.round(item.saved * 100)) : '')}
-                disabled={busy}
-              />
-            )}
-          </>
-        )}
-
-        {/* toque fora fecha o menu */}
-        {menuOpen && (
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => setMenuOpen(false)}
-            accessibilityLabel="Fechar menu"
-          />
-        )}
+        ) : null}
       </View>
     </Scroll>
+
+    {showActions && (
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        {!purchased && <SwipeToConfirm label="Atualizar economia" onComplete={startUpdate} disabled={busy} />}
+        <CircleAction
+          icon="square-edit-outline"
+          label="Editar desejo"
+          disabled={busy}
+          onPress={() => router.push({ pathname: '/screens/finances/wishlist/form', params: { id: item.id } })}
+        />
+        {!purchased && <CircleAction icon="shopping-outline" label="Já comprei" disabled={busy} onPress={() => setBuying(true)} />}
+      </View>
+    )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  withFooter: { paddingBottom: 72 }, // espaço para a barra de ações fixa
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 10,
+    paddingTop: 12,
+    paddingHorizontal: 16,
+    backgroundColor: colors.black,
+  },
   content: { gap: 16, marginTop: 20 },
   image: { width: '100%', aspectRatio: 1, borderRadius: 24 },
   description: { color: colors.gray[300], fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
@@ -327,35 +275,4 @@ const styles = StyleSheet.create({
   stat: { width: '50%', gap: 4, paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.surface.border },
   statLabel: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 12 },
   statValue: { color: colors.white, fontFamily: fonts.medium, fontSize: 16, paddingRight: 8 },
-  menuAnchor: { position: 'relative', zIndex: 10, elevation: 10 },
-  menuButton: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-  },
-  menu: {
-    position: 'absolute',
-    top: 48,
-    right: 0,
-    width: 168,
-    gap: 4,
-    padding: 6,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: colors.gray[800],
-    backgroundColor: colors.gray[900],
-    zIndex: 11,
-    elevation: 12,
-  },
-  menuOption: { height: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14 },
-  menuOptionPressed: { backgroundColor: colors.black },
-  menuDivider: { height: StyleSheet.hairlineWidth, marginHorizontal: 14, backgroundColor: colors.gray[800] },
-  dim: { opacity: 0.6 },
-  menuOptionLabel: { color: colors.white, fontFamily: fonts.medium, fontSize: 14 },
-  menuOptionDanger: { color: colors.red[300] },
 });

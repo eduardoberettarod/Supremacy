@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Stack, usePathname, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -40,11 +41,13 @@ export default function Layout() {
   }
 
   return (
-    <KeyboardProvider>
-      <AuthProvider>
-        <AuthenticatedLayout />
-      </AuthProvider>
-    </KeyboardProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <KeyboardProvider>
+        <AuthProvider>
+          <AuthenticatedLayout />
+        </AuthProvider>
+      </KeyboardProvider>
+    </GestureHandlerRootView>
   )
 }
 
@@ -57,7 +60,12 @@ function AuthenticatedLayout() {
   if (loading) {
     return (
       <View style={layoutStyles.loading}>
-        <ActivityIndicator color={colors.health.light} />
+        <Image
+          source={require("../assets/image/supremacyIcon.png")}
+          style={layoutStyles.loadingLogo}
+          resizeMode="contain"
+          accessibilityLabel="Supremacy"
+        />
       </View>
     );
   }
@@ -101,7 +109,11 @@ const layoutStyles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.black,
+    backgroundColor: colors.red[600],
+  },
+  loadingLogo: {
+    width: 80,
+    height: 80,
   },
   profile: {
     position: "absolute",
