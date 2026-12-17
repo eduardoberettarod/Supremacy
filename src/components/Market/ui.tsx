@@ -103,7 +103,8 @@ export function Notice({ text }: { text: string }) {
 type TabItem<K extends string> = { key: K; label: string };
 
 // Abas com sublinhado, a mesma linguagem da tela de Categorias.
-export function UnderlineTabs<K extends string>({ items, value, onChange, variant = 'underline' }: { items: TabItem<K>[]; value: K; onChange: (key: K) => void; variant?: 'underline' | 'filled' }) {
+// variant 'filled': a aba ativa muda o fundo inteiro; tone seleciona a cor de destaque.
+export function UnderlineTabs<K extends string>({ items, value, onChange, variant = 'underline', tone = 'accent' }: { items: TabItem<K>[]; value: K; onChange: (key: K) => void; variant?: 'underline' | 'filled'; tone?: 'accent' | 'gray' | 'onyx' }) {
   const filled = variant === 'filled';
   return (
     <View style={[s.tabs, filled && s.filledTabs]} accessibilityRole="tablist">
@@ -117,12 +118,12 @@ export function UnderlineTabs<K extends string>({ items, value, onChange, varian
             accessibilityState={{ selected: active }}
             style={[
               s.tab,
-              filled && s.filledTab,
+              filled ? s.filledTab : s.underlineTab,
               !filled && active && s.tabActive,
-              filled && active && s.filledTabActive,
+              filled && active && (tone === 'gray' ? s.filledTabGray : tone === 'onyx' ? s.filledTabOnyx : s.filledTabActive),
             ]}
           >
-            <Text style={[s.tabText, active && s.tabTextActive]} numberOfLines={1}>{item.label}</Text>
+            <Text style={[s.tabText, active && s.tabTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{item.label}</Text>
           </Pressable>
         );
       })}
@@ -167,11 +168,14 @@ export const s = StyleSheet.create({
   rowDelta: { fontFamily: fonts.medium, fontSize: 12, fontVariant: ['tabular-nums'] },
 
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.surface.border },
-  tab: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tab: { height: 38, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  underlineTab: { flex: 1 },
   tabActive: { borderBottomColor: colors.finances.medium },
   filledTabs: { gap: 6, borderBottomWidth: 0 },
-  filledTab: { height: 36, borderBottomWidth: 0, borderRadius: 10, backgroundColor: colors.surface.raised },
-  filledTabActive: { backgroundColor: colors.finances.medium },
+  filledTab: { flexGrow: 1, flexShrink: 1, height: 36, paddingHorizontal: 12, borderBottomWidth: 0, borderRadius: 18, backgroundColor: colors.black },
+  filledTabActive: { backgroundColor: colors.black },
+  filledTabGray: { backgroundColor: colors.gray[600] },
+  filledTabOnyx: { backgroundColor: colors.onyx },
   tabText: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13 },
   tabTextActive: { color: colors.white, fontFamily: fonts.semibold },
 

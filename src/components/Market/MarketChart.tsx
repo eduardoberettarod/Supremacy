@@ -19,6 +19,7 @@ type Props = {
   error?: string | null;
   compact?: boolean; // sem textos: linha pequena de resumo
   showRange?: boolean; // mostra "mín · máx" abaixo
+  axisInset?: number;
 };
 
 const PAD_TOP = 8;
@@ -49,7 +50,7 @@ function buildAreaPath(points: Point[], x: (t: number) => number, y: (v: number)
   return `${line}L${x(last.t).toFixed(1)} ${bottom}L${x(first.t).toFixed(1)} ${bottom}Z`;
 }
 
-export default function MarketChart({ series, formatValue, height = 150, step = false, loading, error, compact, showRange }: Props) {
+export default function MarketChart({ series, formatValue, height = 150, step = false, loading, error, compact, showRange, axisInset = 0 }: Props) {
   const [width, setWidth] = useState(0);
   const [touchX, setTouchX] = useState<number | null>(null);
   const gradientPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -81,7 +82,7 @@ export default function MarketChart({ series, formatValue, height = 150, step = 
     );
   }
 
-  const { tMin, tMax, lo, hi } = geometry;
+  const { tMin, tMax, lo, hi, vMin, vMax } = geometry;
   const span = tMax - tMin;
   const x = (t: number) => (span === 0 ? width / 2 : ((t - tMin) / span) * width);
   const y = (v: number) => PAD_TOP + (1 - (v - lo) / (hi - lo)) * (height - PAD_TOP - PAD_BOTTOM);
@@ -155,6 +156,19 @@ export default function MarketChart({ series, formatValue, height = 150, step = 
                 </LinearGradient>
               ))}
             </Defs>
+            {[vMax, (vMin + vMax) / 2].map((value, index) => (
+              <Line
+                key={`guide-${index}`}
+                x1={0}
+                x2={width}
+                y1={y(value)}
+                y2={y(value)}
+                stroke={colors.gray[700]}
+                strokeOpacity={0.45}
+                strokeWidth={1}
+                strokeDasharray="3 5"
+              />
+            ))}
             {touchT !== null && (
               <Line x1={x(readoutT)} x2={x(readoutT)} y1={PAD_TOP} y2={height - PAD_BOTTOM} stroke={colors.surface.borderStrong} strokeWidth={1} />
             )}
@@ -184,7 +198,7 @@ export default function MarketChart({ series, formatValue, height = 150, step = 
         )}
       </View>
 
-      <View style={local.axis}>
+      <View style={[local.axis, { paddingHorizontal: axisInset }]}>
         <Text style={local.axisText}>{formatAxisDate(tMin, span)}</Text>
         <Text style={local.axisText}>{formatAxisDate(tMax, span)}</Text>
       </View>

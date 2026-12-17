@@ -111,7 +111,7 @@ export default function Overview({ fx, fxMonth, crypto, bcb, ibov }: Props) {
         <Text style={local.label}>Dólar hoje</Text>
         <View style={local.valueRow}>
           <Text style={local.value} numberOfLines={1} adjustsFontSizeToFit>
-            {usd ? formatBRL(usd.rate, fxDecimals(usd.rate)) : '—'}
+            {usd ? formatBRL(usd.rate, fxDecimals(usd.rate)).replace('R$ ', 'R$\u2009') : '—'}
           </Text>
           {usd && <DeltaValue value={usd.changePercent} size={15} showDirection={false} />}
         </View>
@@ -126,6 +126,7 @@ export default function Overview({ fx, fxMonth, crypto, bcb, ibov }: Props) {
           series={series}
           compact
           height={180}
+          axisInset={16}
           formatValue={(value) => formatBRL(value, fxDecimals(value))}
           loading={fxMonth.loading}
           error={fxMonth.error && !fxMonth.data ? fxMonth.error : null}
@@ -181,7 +182,7 @@ const local = StyleSheet.create({
   pressed: { opacity: 0.6 },
   label: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13 },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginTop: 6 },
-  value: { flexShrink: 1, color: colors.white, fontFamily: fonts.black, fontSize: 44, fontVariant: ['tabular-nums'] },
+  value: { flexShrink: 1, color: colors.white, fontFamily: fonts.semibold, fontSize: 44, fontVariant: ['tabular-nums'] },
   chartBlock: { marginTop: 20, marginHorizontal: -16, gap: 8 },
   chartCaption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   captionText: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 12 },

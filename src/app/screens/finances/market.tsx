@@ -16,14 +16,31 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatUpdated } from '@/utils/marketFormat';
 
-type Tab = 'crypto' | 'indicators';
+type Tab = 'fx' | 'crypto' | 'indicators';
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'crypto', label: 'Criptomoedas' },
+  { key: 'fx', label: 'Câmbio' },
+  { key: 'crypto', label: 'Cripto' },
   { key: 'indicators', label: 'Indicadores do Brasil' },
 ];
 
+// Descrição e fontes mudam conforme a opção selecionada.
+const ABOUT: Record<Tab, { text: string; source: string }> = {
+  fx: {
+    text: 'Quanto vale 1 unidade de cada moeda em reais. Toque em uma moeda para ver o gráfico e trocar o período.',
+    source: 'Fontes: AwesomeAPI (cotação atual) e Banco Central Europeu, via Frankfurter (histórico).',
+  },
+  crypto: {
+    text: 'Preço de cada criptomoeda em reais e variação nas últimas 24 horas. Toque em uma delas para ver o gráfico e trocar o período.',
+    source: 'Fonte: CoinGecko.',
+  },
+  indicators: {
+    text: 'Selic, CDI, IPCA e Ibovespa. As taxas anuais são referências do mercado, não rendimento garantido.',
+    source: 'Fontes: Banco Central do Brasil (Selic, CDI e IPCA) e Yahoo Finance (Ibovespa, fonte não oficial e com atraso).',
+  },
+};
+
 export default function MarketScreen() {
-  const [tab, setTab] = useState<Tab>('crypto');
+  const [tab, setTab] = useState<Tab>('fx');
   const [signal, setSignal] = useState<RefreshSignal>({ force: 0, soft: 0 });
 
   // Atualiza ao voltar para a tela ou ao reabrir o app, respeitando o cache (TTL).
@@ -83,20 +100,18 @@ export default function MarketScreen() {
         {outdated && !loading && <Notice text="Parte dos dados está desatualizada ou indisponível. Toque em atualizar para tentar de novo." />}
 
         <Overview fx={fx} fxMonth={fxMonth} crypto={crypto} bcb={bcb} ibov={ibov} />
-        <FxSection quotes={fx} />
         <View style={styles.tabs}>
-          <UnderlineTabs items={TABS} value={tab} onChange={setTab} />
+          <UnderlineTabs items={TABS} value={tab} onChange={setTab} variant="filled" tone="onyx" />
         </View>
-        {tab === 'crypto' ? (
-          <CryptoSection quotes={crypto} />
-        ) : (
-          <IndicatorsSection bcb={bcb} ibov={ibov} ibovLoading={ibov.loading} />
-        )}
 
-        <Text style={styles.sources}>
-          Câmbio: AwesomeAPI e Banco Central Europeu (Frankfurter). Criptomoedas: CoinGecko. Selic, CDI e IPCA: Banco Central do Brasil.
-          Ibovespa: Yahoo Finance, fonte não oficial e com atraso. Informativo; não é recomendação de investimento.
-        </Text>
+        {tab === 'fx' && <FxSection quotes={fx} />}
+        {tab === 'crypto' && <CryptoSection quotes={crypto} />}
+        {tab === 'indicators' && <IndicatorsSection bcb={bcb} ibov={ibov} ibovLoading={ibov.loading} />}
+
+        <View style={styles.about}>
+          <Text style={styles.aboutText}>{ABOUT[tab].text}</Text>
+          <Text style={styles.aboutSource}>{ABOUT[tab].source}</Text>
+        </View>
       </Scroll>
     </View>
   );
@@ -104,7 +119,10 @@ export default function MarketScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  tabs: { marginTop: 36 },
+  tabs: { marginTop: 32 },
+  about: { marginTop: 14, gap: 4 },
+  aboutText: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13, lineHeight: 19 },
+  aboutSource: { color: colors.gray[600], fontFamily: fonts.regular, fontSize: 11, lineHeight: 16 },
   refresh: {
     width: 44,
     height: 44,
@@ -116,5 +134,4 @@ const styles = StyleSheet.create({
     borderColor: colors.surface.borderStrong,
   },
   pressed: { opacity: 0.6 },
-  sources: { marginTop: 40, color: colors.gray[600], fontFamily: fonts.regular, fontSize: 11, lineHeight: 16 },
 });

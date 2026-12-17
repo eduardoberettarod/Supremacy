@@ -8,7 +8,7 @@ import {
   annualToMonthly, formatDateBr, formatDecimal, formatMonthYear, formatPercent, formatSigned, formatUpdated,
 } from '@/utils/marketFormat';
 import MarketChart, { ChartSeries } from './MarketChart';
-import { Disclosure, Notice, SectionHeader, UnderlineTabs, deltaColor, s } from './ui';
+import { Disclosure, Notice, UnderlineTabs, deltaColor, s } from './ui';
 
 type Tab = 'selic' | 'compare' | 'ibov';
 type IbovPeriod = '1w' | '1m' | '3m' | '6m' | '1y';
@@ -84,7 +84,6 @@ export default function IndicatorsSection({ bcb, ibov, ibovLoading }: { bcb: Res
 
   return (
     <View>
-      <SectionHeader note="Taxas anuais são referências do mercado, não rendimento garantido." />
       {unavailable && <Notice text={`Banco Central indisponível: ${bcb.error}`} />}
       {bcb.stale && <Notice text="Mostrando os últimos indicadores salvos. Não estão atualizados." />}
 

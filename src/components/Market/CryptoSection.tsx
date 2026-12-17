@@ -14,7 +14,7 @@ export default function CryptoSection({ quotes }: { quotes: ResourceView<CryptoQ
   const router = useRouter();
   const byId = useMemo(() => new Map((quotes.data ?? []).map((quote) => [quote.id, quote])), [quotes.data]);
   const newest = quotes.data?.reduce((max, quote) => Math.max(max, quote.asOf), 0);
-  const note = newest ? `Variação em 24 h · atualizado ${formatUpdated(newest)}` : 'Variação em 24 h';
+  const note = newest ? `Atualizado ${formatUpdated(newest)}` : undefined;
 
   return (
     <View>

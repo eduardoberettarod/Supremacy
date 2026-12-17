@@ -27,7 +27,7 @@ export default function FxSection({ quotes }: { quotes: ResourceView<FxQuotes> }
 
   return (
     <View>
-      <SectionHeader title="Câmbio" note={note} />
+      <SectionHeader note={note} />
       {quotes.error && !quotes.data && <Notice text={`Câmbio indisponível: ${quotes.error}`} />}
       {quotes.stale && <Notice text="Mostrando as últimas cotações salvas. Não estão atualizadas." />}
 

@@ -115,7 +115,7 @@ export default function AssetScreen() {
             error={history.error && !history.data ? history.error : null}
           />
           {history.stale && <Notice text="Gráfico salvo anteriormente. Não está atualizado." />}
-          <UnderlineTabs items={crypto ? CRYPTO_PERIODS : FX_PERIODS} value={period} onChange={setPeriod} variant="filled" />
+          <UnderlineTabs items={crypto ? CRYPTO_PERIODS : FX_PERIODS} value={period} onChange={setPeriod} variant="filled" tone="onyx" />
           <Text style={local.hint}>Toque e arraste no gráfico para ver o valor em cada momento.</Text>
         </View>
 
