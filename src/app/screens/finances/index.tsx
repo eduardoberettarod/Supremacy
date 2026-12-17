@@ -102,7 +102,7 @@ export default function FinancesScreen() {
               visible={valuesVisible}
               style={styles.balanceValue}
               containerStyle={styles.financialValueAlignment}
-              maskIconSize={10}
+              maskIconSize={8}
             />
             <Pressable
               onPress={() => setValuesVisible((visible) => !visible)}
