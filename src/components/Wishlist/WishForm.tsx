@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 
 import MoneyInput from '@/components/Wishlist/MoneyInput';
@@ -11,6 +12,7 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { centsToNumber } from '@/utils/currency';
 import { errorMessage } from '@/utils/errors';
+import { normalizePurchaseUrl } from '@/utils/purchaseLink';
 import { monthsUntil } from '@/utils/wishlistPlan';
 
 type Props = {
@@ -44,12 +46,21 @@ export default function WishForm({ initial, onSubmit }: Props) {
   const [category, setCategory] = useState(initial?.category ?? '');
   const [months, setMonths] = useState(initialMonths);
   const [description, setDescription] = useState(initial?.description ?? '');
+  const [purchaseLocation, setPurchaseLocation] = useState(initial?.purchaseLocation ?? '');
+  const [purchaseLocationIsLink, setPurchaseLocationIsLink] = useState(initial?.purchaseLocationIsLink ?? false);
   const [picked, setPicked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const price = centsToNumber(digits);
-  const valid = name.trim() !== '' && category.trim() !== '' && price > 0 && Number(months) > 0;
+  const locationIsValid =
+    !purchaseLocationIsLink || !purchaseLocation.trim() || normalizePurchaseUrl(purchaseLocation) !== null;
+  const valid =
+    name.trim() !== '' &&
+    category.trim() !== '' &&
+    price > 0 &&
+    Number(months) > 0 &&
+    locationIsValid;
 
   const pickImage = async () => {
     try {
@@ -72,7 +83,19 @@ export default function WishForm({ initial, onSubmit }: Props) {
     setError(null);
     try {
       const reschedule = months !== initialMonths || !initial?.targetDate;
-      await onSubmit({ name, price, category, description, months: Number(months) }, reschedule, picked);
+      await onSubmit(
+        {
+          name,
+          price,
+          category,
+          description,
+          months: Number(months),
+          purchaseLocation,
+          purchaseLocationIsLink,
+        },
+        reschedule,
+        picked,
+      );
     } catch (e) {
       setError(errorMessage(e));
       setSaving(false);
@@ -139,6 +162,38 @@ export default function WishForm({ initial, onSubmit }: Props) {
         style={styles.multiline}
       />
 
+      <View style={styles.section}>
+        <Text style={styles.label}>Onde comprar? (opcional)</Text>
+        <TextInput
+          accessibilityLabel="Onde comprar? (opcional)"
+          placeholder={purchaseLocationIsLink ? 'https://exemplo.com/produto' : 'Ex.: Loja ou site'}
+          placeholderTextColor={colors.gray[500]}
+          value={purchaseLocation}
+          onChangeText={setPurchaseLocation}
+          autoCapitalize={purchaseLocationIsLink ? 'none' : 'sentences'}
+          autoCorrect={!purchaseLocationIsLink}
+          keyboardType={purchaseLocationIsLink ? 'url' : 'default'}
+          style={styles.input}
+        />
+        <Pressable
+          onPress={() => setPurchaseLocationIsLink((current) => !current)}
+          accessibilityRole="checkbox"
+          accessibilityLabel="O local informado é um link"
+          accessibilityState={{ checked: purchaseLocationIsLink }}
+          style={styles.checkboxRow}
+        >
+          <View style={[styles.checkbox, purchaseLocationIsLink && styles.checkboxChecked]}>
+            {purchaseLocationIsLink && (
+              <MaterialCommunityIcons name="check" size={16} color={colors.black} />
+            )}
+          </View>
+          <Text style={styles.checkboxLabel}>O local informado é um link</Text>
+        </Pressable>
+        {!locationIsValid && (
+          <Text style={styles.error}>Informe um link válido, começando com http:// ou https://.</Text>
+        )}
+      </View>
+
       {!!error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
 
       <Button label={initial ? 'Salvar alterações' : 'Adicionar meta'} onPress={submit} disabled={!valid} busy={saving} />
@@ -165,6 +220,18 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   multiline: { minHeight: 96, paddingTop: 12, textAlignVertical: 'top' },
+  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 2 },
+  checkbox: {
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: colors.gray[500],
+  },
+  checkboxChecked: { borderColor: colors.finances.light, backgroundColor: colors.finances.light },
+  checkboxLabel: { color: colors.gray[300], fontFamily: fonts.regular, fontSize: 13 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: colors.surface.border },
   chipSelected: { borderColor: colors.surface.borderStrong, backgroundColor: colors.onyx },

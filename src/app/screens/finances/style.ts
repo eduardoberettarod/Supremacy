@@ -44,11 +44,15 @@ export const styles = StyleSheet.create({
   },
   balanceValue: {
     color: colors.white,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.medium,
     fontSize: 36,
+  },
+  financialValueAlignment: {
+    alignSelf: 'center',
   },
   transactionValues: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 14,
     marginTop: 8,
   },

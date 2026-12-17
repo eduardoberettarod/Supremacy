@@ -8,6 +8,8 @@ export type WishlistItem = {
   name: string;
   category: string;
   description: string;
+  purchaseLocation: string;
+  purchaseLocationIsLink: boolean;
   price: number;
   saved: number;
   targetMonths: number | null;
@@ -23,6 +25,8 @@ export type WishlistInput = {
   category: string;
   description: string;
   months: number;
+  purchaseLocation: string;
+  purchaseLocationIsLink: boolean;
 };
 
 type Row = {
@@ -37,14 +41,21 @@ type Row = {
   target_purchase_date: string | null;
   status: 'wanted' | 'purchased';
   purchased_at: string | null;
+  purchase_location: string | null;
+  purchase_location_is_link: boolean | null;
 };
 
 const COLUMNS =
-  'id,name,category,description,target_price,current_price,saved_amount,target_months,target_purchase_date,status,purchased_at';
+  'id,name,category,description,target_price,current_price,saved_amount,target_months,target_purchase_date,status,purchased_at,purchase_location,purchase_location_is_link';
 
 function failure(error: { message: string; code?: string }, action: string): Error {
   if (error.message.includes('saved_amount')) {
     return new Error('Falta a coluna saved_amount em wishlist_items. Rode o SQL da Wishlist no Supabase.');
+  }
+  if (error.message.includes('purchase_location')) {
+    return new Error(
+      'Faltam as colunas de local de compra em wishlist_items. Rode a migração 20261217_wishlist_purchase_location.sql no Supabase.',
+    );
   }
   if (error.code === 'PGRST116') return new Error('Meta não encontrada ou já alterada.');
   return new Error(`Falha ao ${action}: ${error.message}`);
@@ -61,6 +72,8 @@ const toItem = (userId: string, row: Row): WishlistItem => ({
   targetDate: row.target_purchase_date,
   status: row.status,
   purchasedAt: row.purchased_at,
+  purchaseLocation: row.purchase_location ?? '',
+  purchaseLocationIsLink: row.purchase_location_is_link ?? false,
   imageUri: getWishlistImage(userId, row.id),
 });
 
@@ -73,6 +86,8 @@ function columnsFrom(input: WishlistInput) {
     category: input.category.trim(),
     description: input.description.trim() || null,
     target_price: input.price,
+    purchase_location: input.purchaseLocation.trim() || null,
+    purchase_location_is_link: Boolean(input.purchaseLocation.trim() && input.purchaseLocationIsLink),
   };
 }
 

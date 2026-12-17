@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Pressable, View, Text, TouchableOpacity } from "react-native";
+import { Alert, Pressable, View, Text, TouchableOpacity } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
@@ -10,9 +11,12 @@ import { fetchUsdBrlTrend, UsdBrlTrend } from "@/services/financesService";
 import { colors } from "@/theme/colors";
 import { styles } from "./style";
 import { fonts } from "@/theme/fonts";
+import AnimatedFinancialValue from "@/components/AnimatedFinancialValue";
+import { errorMessage } from "@/utils/errors";
 
 const HEADER_GRADIENT = require("@/assets/image/finances-header-gradient.png");
 const HEADER_GRADIENT_RATIO = 1028 / 392;
+const VALUES_VISIBLE_KEY = "finances.valuesVisible";
 
 function formatExchangeRate(rate: number) {
   return `R$ ${rate.toFixed(4).replace(".", ",")}`;
@@ -26,11 +30,41 @@ function formatPercentage(value: number) {
 export default function FinancesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [valuesVisible, setValuesVisible] = useState(true);
-  const hiddenValue = "****";
+  const [valuesVisible, setValuesVisible] = useState(false);
+  const [visibilityReady, setVisibilityReady] = useState(false);
   const [dollarTrend, setDollarTrend] = useState<UsdBrlTrend | null>(null);
   const [dollarLoading, setDollarLoading] = useState(true);
   const [dollarError, setDollarError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(VALUES_VISIBLE_KEY)
+      .then((stored) => {
+        if (active) setValuesVisible(stored === null || stored === "true");
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setValuesVisible(false);
+        Alert.alert(
+          "Não foi possível carregar a preferência",
+          `Os valores permanecerão ocultos nesta sessão. ${errorMessage(error)}`,
+        );
+      })
+      .finally(() => {
+        if (active) setVisibilityReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visibilityReady) return;
+    AsyncStorage.setItem(VALUES_VISIBLE_KEY, String(valuesVisible)).catch((error: unknown) => {
+      Alert.alert("Não foi possível salvar a preferência", errorMessage(error));
+    });
+  }, [valuesVisible, visibilityReady]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,13 +97,19 @@ export default function FinancesScreen() {
             <Text style={styles.balanceLabel}>Seu saldo</Text>
           </View>
           <View style={styles.balanceValueRow}>
-            <Text style={styles.balanceValue}>
-              {valuesVisible ? "R$ 12.480,50" : hiddenValue}
-            </Text>
+            <AnimatedFinancialValue
+              value="R$ 12.480,50"
+              visible={valuesVisible}
+              style={styles.balanceValue}
+              containerStyle={styles.financialValueAlignment}
+              maskIconSize={10}
+            />
             <Pressable
               onPress={() => setValuesVisible((visible) => !visible)}
+              disabled={!visibilityReady}
               accessibilityRole="button"
               accessibilityLabel={valuesVisible ? "Ocultar valores" : "Mostrar valores"}
+              accessibilityState={{ disabled: !visibilityReady }}
               style={styles.visibilityButton}
             >
               <MaterialCommunityIcons
@@ -80,13 +120,21 @@ export default function FinancesScreen() {
             </Pressable>
           </View>
           <View style={styles.transactionValues}>
-            <Text style={styles.transactionValue}>
-              {valuesVisible ? "+R$ 3.250,00" : hiddenValue}
-            </Text>
+            <AnimatedFinancialValue
+              value="+R$ 3.250,00"
+              visible={valuesVisible}
+              style={styles.transactionValue}
+              containerStyle={styles.financialValueAlignment}
+              maskIconSize={6}
+            />
             <Text style={{color: colors.gray[500], fontSize: 14, fontFamily: fonts.bold}}>•</Text>
-            <Text style={styles.expenseValue}>
-              {valuesVisible ? "-R$ 1.480,00" : hiddenValue}
-            </Text>
+            <AnimatedFinancialValue
+              value="-R$ 1.480,00"
+              visible={valuesVisible}
+              style={styles.expenseValue}
+              containerStyle={styles.financialValueAlignment}
+              maskIconSize={6}
+            />
           </View>
         </View>
         <TouchableOpacity

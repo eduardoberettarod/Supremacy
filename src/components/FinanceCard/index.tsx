@@ -9,7 +9,7 @@ import { styles } from './style';
 type Props = {
   title: string;
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
-  value: string;
+  value: ReactNode;
   unit?: string;
   caption: string;
   featured?: boolean; // card principal: valor maior
@@ -31,13 +31,15 @@ export default function FinanceCard({
       </View>
 
       <View style={styles.valueRow}>
-        <Text
-          style={[styles.value, featured && styles.featuredValue]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {value}
-        </Text>
+        {typeof value === 'string' ? (
+          <Text
+            style={[styles.value, featured && styles.featuredValue]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {value}
+          </Text>
+        ) : value}
         {unit && <Text style={styles.unit}>{unit}</Text>}
       </View>
       <Text style={styles.caption}>{caption}</Text>

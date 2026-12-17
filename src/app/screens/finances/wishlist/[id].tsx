@@ -1,8 +1,9 @@
 import React, { ComponentRef, useRef, useState } from 'react';
-import { Alert, Keyboard, StyleSheet, Text, View } from 'react-native';
+import { Alert, Keyboard, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ProgressBar from '@/components/ProgressBar';
@@ -20,6 +21,7 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { centsToNumber, formatCurrency } from '@/utils/currency';
 import { errorMessage } from '@/utils/errors';
+import { normalizePurchaseUrl } from '@/utils/purchaseLink';
 import { formatPercent } from '@/utils/wishlistFormat';
 import { buildWishlistPlan, monthsUntil, percentLabel, savingsProgress } from '@/utils/wishlistPlan';
 
@@ -105,6 +107,26 @@ export default function WishDetailScreen() {
       },
     ]);
 
+  const confirmOpenPurchaseLink = () => {
+    const url = normalizePurchaseUrl(item.purchaseLocation);
+    if (!url) {
+      Alert.alert('Link inválido', 'Edite a meta e informe um endereço web válido.');
+      return;
+    }
+
+    Alert.alert('Abrir link?', 'Deseja abrir este endereço fora do app?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Abrir',
+        onPress: () => {
+          void Linking.openURL(url).catch((e: unknown) =>
+            Alert.alert('Não foi possível abrir o link', errorMessage(e)),
+          );
+        },
+      },
+    ]);
+  };
+
   // O painel de compra é o último bloco: rola até o fim quando ele aparece ou cresce.
   const revealPanel = () => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
 
@@ -175,6 +197,25 @@ export default function WishDetailScreen() {
             <Stat label="Tempo restante" value={schedule.overdue ? 'Prazo vencido' : monthsLabel(schedule.months)} />
           )}
         </View>
+
+        {!!item.purchaseLocation.trim() && (
+          <View style={styles.purchaseLocation}>
+            <Text style={styles.statLabel}>Onde comprar</Text>
+            {item.purchaseLocationIsLink ? (
+              <Pressable
+                onPress={confirmOpenPurchaseLink}
+                accessibilityRole="link"
+                accessibilityLabel={`Abrir link: ${item.purchaseLocation}`}
+                style={({ pressed }) => [styles.purchaseLink, pressed && styles.purchaseLinkPressed]}
+              >
+                <Text style={styles.purchaseLinkText}>{item.purchaseLocation}</Text>
+                <MaterialCommunityIcons name="open-in-new" size={16} color={colors.finances.light} />
+              </Pressable>
+            ) : (
+              <Text style={styles.purchaseLocationText}>{item.purchaseLocation}</Text>
+            )}
+          </View>
+        )}
 
         {!purchased && (
           <>
@@ -279,4 +320,9 @@ const styles = StyleSheet.create({
   stat: { width: '50%', gap: 4, paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.surface.border },
   statLabel: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 12 },
   statValue: { color: colors.white, fontFamily: fonts.medium, fontSize: 16, paddingRight: 8 },
+  purchaseLocation: { gap: 8, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.surface.border },
+  purchaseLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  purchaseLinkText: { flexShrink: 1, color: colors.finances.light, fontFamily: fonts.medium, fontSize: 14, textDecorationLine: 'underline' },
+  purchaseLocationText: { color: colors.white, fontFamily: fonts.regular, fontSize: 14 },
+  purchaseLinkPressed: { opacity: 0.65 },
 });

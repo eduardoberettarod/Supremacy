@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Href, router } from 'expo-router';
 
 import FinanceCard from '@/components/FinanceCard';
+import AnimatedFinancialValue from '@/components/AnimatedFinancialValue';
 import UpcomingBills from '@/components/UpcomingBills';
 import { useCategories } from '@/hooks/useCategories';
 import { useSalary } from '@/hooks/useSalary';
@@ -177,9 +178,16 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
           caption={wishlist.error ? 'Não foi possível atualizar' : 'Total estimado'}
           onPress={() => open('wishlist')}
         >
-          <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
-            {!wishlist.loaded ? '—' : valuesVisible ? formatCurrency(wishesTotal) : '****'}
-          </Text>
+          {!wishlist.loaded ? (
+            <Text style={styles.total}>—</Text>
+          ) : (
+            <AnimatedFinancialValue
+              value={formatCurrency(wishesTotal)}
+              visible={valuesVisible}
+              style={styles.total}
+              maskIconSize={6}
+            />
+          )}
         </FinanceCard>
       </View>
 
@@ -191,7 +199,15 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
           salaryLoading && !salaryLoaded
             ? '...'
             : salary !== null
-              ? valuesVisible ? formatCurrency(salary) : '****'
+              ? (
+                <AnimatedFinancialValue
+                  value={formatCurrency(salary)}
+                  visible={valuesVisible}
+                  style={styles.cardSalaryValue}
+                  containerStyle={styles.cardValueAlignment}
+                  maskIconSize={8}
+                />
+              )
               : salaryError
                 ? 'Indisponível'
                 : 'Cadastrar'
@@ -243,7 +259,9 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', gap: 3 },
   segment: { height: 4, borderRadius: 2 },
   change: { fontFamily: fonts.medium, fontSize: 13 },
-  total: { fontFamily: fonts.semibold, fontSize: 18, color: colors.finances.light },
+  total: { fontFamily: fonts.medium, fontSize: 18, color: colors.finances.light },
+  cardSalaryValue: { fontFamily: fonts.medium, fontSize: 30, lineHeight: 34, color: colors.white },
+  cardValueAlignment: { alignSelf: 'center' },
   retry: { alignSelf: 'flex-start', paddingVertical: 4 },
   retryText: { color: colors.finances.light, fontFamily: fonts.medium, fontSize: 13 },
   pressed: { opacity: 0.6 },

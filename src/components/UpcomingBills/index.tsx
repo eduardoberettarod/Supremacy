@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
+import AnimatedFinancialValue from '@/components/AnimatedFinancialValue';
 
 type Bill = {
   id: string;
@@ -72,9 +73,14 @@ export default function UpcomingBills({ valuesVisible, onSeeAll, onPressBill }: 
             <Text style={[styles.due, styles.dueColumn, bill.soon && styles.dueSoon]}>
               {bill.due}
             </Text>
-            <Text style={[styles.amount, styles.amountColumn]} numberOfLines={1} adjustsFontSizeToFit>
-              {valuesVisible ? bill.amount : '****'}
-            </Text>
+            <AnimatedFinancialValue
+              value={bill.amount}
+              visible={valuesVisible}
+              style={styles.amount}
+              containerStyle={[styles.amountColumn, styles.amountValue]}
+              align="right"
+              maskIconSize={5}
+            />
           </TouchableOpacity>
         );
       })}
@@ -107,6 +113,7 @@ const styles = StyleSheet.create({
   nameColumn: { flex: 1 },
   dueColumn: { width: 66, textAlign: 'right' },
   amountColumn: { width: 78, textAlign: 'right' },
+  amountValue: { alignSelf: 'center' },
   nameCell: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: {
     width: 36,
