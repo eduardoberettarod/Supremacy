@@ -6,6 +6,7 @@ import FinanceCard from '@/components/FinanceCard';
 import UpcomingBills from '@/components/UpcomingBills';
 import { useCategories } from '@/hooks/useCategories';
 import { useSalary } from '@/hooks/useSalary';
+import { useWishlist } from '@/hooks/useWishlist';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatCurrency } from '@/utils/currency';
@@ -20,7 +21,7 @@ type Feature = 'transactions' | 'recurring' | 'wishlist' | 'market' | 'categorie
 const ROUTES: Record<Feature, Href | null> = {
   transactions: null,
   recurring: null,
-  wishlist: null,
+  wishlist: '/screens/finances/wishlist',
   market: '/screens/finances/market',
   categories: '/screens/finances/categories',
 };
@@ -42,7 +43,6 @@ const openBill = (billId: string) => {
 const MOCK = {
   transactions: { income: 5, expense: 19 },
   recurring: { total: 6, pending: 2 },
-  wishlist: { items: 8, total: 'R$ 4.850,00' },
 };
 
 // Barra dividida em duas partes proporcionais
@@ -56,7 +56,10 @@ function SplitBar({ first, second }: { first: number; second: number }) {
 }
 
 export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
-  const { transactions, recurring, wishlist } = MOCK;
+  const { transactions, recurring } = MOCK;
+  const wishlist = useWishlist();
+  const activeWishes = wishlist.items.filter((item) => item.status === 'wanted');
+  const wishesTotal = activeWishes.reduce((sum, item) => sum + Math.round(item.price * 100), 0) / 100;
   const { data: fxData } = useFxQuotes();
   const usd = fxData?.quotes.find((quote) => quote.code === 'USD');
   const {
@@ -169,13 +172,13 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
           style={styles.wide}
           title="Wishlist"
           icon="heart-outline"
-          value={String(wishlist.items)}
-          unit="produtos"
-          caption="Total estimado"
+          value={wishlist.loaded ? String(activeWishes.length) : wishlist.error ? '—' : '...'}
+          unit={activeWishes.length === 1 ? 'produto' : 'produtos'}
+          caption={wishlist.error ? 'Não foi possível atualizar' : 'Total estimado'}
           onPress={() => open('wishlist')}
         >
           <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
-            {valuesVisible ? wishlist.total : '****'}
+            {!wishlist.loaded ? '—' : valuesVisible ? formatCurrency(wishesTotal) : '****'}
           </Text>
         </FinanceCard>
       </View>
