@@ -7,15 +7,16 @@ import { iconGlyph, withAlpha } from '@/constants/categoryOptions';
 import type { FinancialCategory } from '@/services/categoriesService';
 import { colors } from '@/theme/colors';
 
-type Props = { uri: string | null; category?: FinancialCategory; size?: number };
+type Props = { uri: string | null; category?: FinancialCategory; size?: number; round?: boolean };
 
 // Logo personalizado (arquivo local) quando existe; senão o ícone e a cor da categoria.
-export default function ExpenseIcon({ uri, category, size = 44 }: Props) {
+// round: círculo perfeito (usado na listagem); sem ele mantém os cantos arredondados de antes.
+export default function ExpenseIcon({ uri, category, size = 44, round = false }: Props) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [uri]);
   const photo = uri && !failed ? uri : null;
   const tint = category?.color ?? colors.finances.light;
-  const radius = Math.round(size * 0.32);
+  const radius = round ? size / 2 : Math.round(size * 0.32);
 
   return (
     <View

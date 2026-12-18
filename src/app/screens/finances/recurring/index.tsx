@@ -6,7 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ChipTabs from '@/components/Recurring/ChipTabs';
 import DueCard from '@/components/Recurring/DueCard';
-import ExpenseCard from '@/components/Recurring/ExpenseCard';
+import ExpenseCard, { ExpenseList } from '@/components/Recurring/ExpenseCard';
 import Scroll from '@/components/Scroll';
 import { StateView } from '@/components/Wishlist/ui';
 import { useCategories } from '@/hooks/useCategories';
@@ -142,16 +142,18 @@ export default function RecurringScreen() {
                 {visible.length === 0 ? (
                   <StateView message="Nenhuma despesa nesta situação." />
                 ) : (
-                  visible.map((expense) => (
-                    <ExpenseCard
-                      key={expense.id}
-                      expense={expense}
-                      category={categoryById.get(expense.categoryId)}
-                      due={nextDueText(expense)}
-                      situation={expenseSituation(expense, payments[expense.id] ?? [], todayKey)}
-                      onPress={() => open(expense)}
-                    />
-                  ))
+                  <ExpenseList>
+                    {visible.map((expense) => (
+                      <ExpenseCard
+                        key={expense.id}
+                        expense={expense}
+                        category={categoryById.get(expense.categoryId)}
+                        due={nextDueText(expense)}
+                        situation={expenseSituation(expense, payments[expense.id] ?? [], todayKey)}
+                        onPress={() => open(expense)}
+                      />
+                    ))}
+                  </ExpenseList>
                 )}
               </View>
             </>
