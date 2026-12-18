@@ -76,7 +76,7 @@ export default function MarketScreen() {
 
   return (
     <View style={styles.page}>
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader
           title="Mercado"
           subtitle={newest ? `Atualizado ${formatUpdated(newest)}` : loading ? 'Atualizando…' : 'Sem dados ainda'}

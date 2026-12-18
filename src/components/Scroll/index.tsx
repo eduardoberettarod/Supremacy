@@ -1,16 +1,29 @@
 import { StatusBar } from "expo-status-bar";
 import { ComponentRef, ReactNode, Ref } from "react";
-import { View, ViewStyle } from "react-native";
+import { ImageSourcePropType, View, ViewStyle } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import HeaderGradientImage from "@/components/HeaderGradientImage";
 
 const NAVBAR_HEIGHT = 100;
+type GradientModule = "diary" | "documents" | "finances" | "health" | "productivity" | "projects" | "studies";
+
+const MODULE_GRADIENTS: Record<GradientModule, { source: ImageSourcePropType; aspectRatio: number }> = {
+  diary: { source: require("@/assets/image/gradient-diary.png"), aspectRatio: 1028 / 385 },
+  documents: { source: require("@/assets/image/gradient-docs.png"), aspectRatio: 1028 / 385 },
+  finances: { source: require("@/assets/image/finances-header-gradient.png"), aspectRatio: 1028 / 392 },
+  health: { source: require("@/assets/image/gradient-health.png"), aspectRatio: 1028 / 385 },
+  productivity: { source: require("@/assets/image/gradient-productivity.png"), aspectRatio: 1028 / 385 },
+  projects: { source: require("@/assets/image/gradient-projects.png"), aspectRatio: 1028 / 385 },
+  studies: { source: require("@/assets/image/gradient-studies.png"), aspectRatio: 1028 / 385 },
+};
 
 type Props = {
   children: ReactNode;
   style?: ViewStyle;
   nav?: boolean;
   overlay?: ReactNode;
+  moduleGradient?: GradientModule;
   includeBottomInset?: boolean;
   scrollRef?: Ref<ComponentRef<typeof KeyboardAwareScrollView>>; // para rolar a tela por código
 };
@@ -21,6 +34,7 @@ export default function Scroll({
   style = {},
   nav = false,
   overlay,
+  moduleGradient,
   includeBottomInset = true,
   scrollRef,
 }: Props) {
@@ -36,6 +50,12 @@ export default function Scroll({
 
   return (
     <View style={{ flex: 1 }}>
+      {moduleGradient && (
+        <HeaderGradientImage
+          source={MODULE_GRADIENTS[moduleGradient].source}
+          aspectRatio={MODULE_GRADIENTS[moduleGradient].aspectRatio}
+        />
+      )}
 
       <StatusBar style="light" />
 

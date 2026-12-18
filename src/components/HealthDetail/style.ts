@@ -4,8 +4,7 @@ import { fonts } from '@/theme/fonts';
 
 export const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  overline: { color: colors.health.medium, fontFamily: fonts.medium, fontSize: 12 },
-  title: { color: colors.white, fontFamily: fonts.semibold, fontSize: 22 },
+  title: { color: colors.white, fontFamily: fonts.semibold, fontSize: 20 },
   value: { color: colors.white, fontFamily: fonts.black, fontSize: 44, fontVariant: ['tabular-nums'] },
   muted: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 13 },
   badge: { color: colors.health.light, backgroundColor: colors.health.dark, fontFamily: fonts.medium, fontSize: 12, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' },

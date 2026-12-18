@@ -44,7 +44,7 @@ export default function SalaryScreen() {
 
   return (
     <View style={styles.page}>
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader title="Salário" />
 
         <View style={styles.content}>

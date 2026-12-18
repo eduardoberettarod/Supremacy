@@ -15,7 +15,7 @@ export function DetailPage({ title, children }: { title: string; children: React
 
   return (
     <View style={styles.page}>
-      <Scroll>
+      <Scroll moduleGradient="health">
         <View style={styles.header}>
         <BackButton
           onPress={() => router.back()}
@@ -23,7 +23,6 @@ export function DetailPage({ title, children }: { title: string; children: React
           accessibilityLabel="Voltar"
         />
           <View>
-            <Text style={styles.overline}>Saúde</Text>
             <Text style={styles.title}>{title}</Text>
           </View>
         </View>

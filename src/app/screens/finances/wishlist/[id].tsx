@@ -51,7 +51,7 @@ export default function WishDetailScreen() {
 
   if (!item) {
     return (
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader title="Meta" />
         <StateView
           loading={!loaded && loading}
@@ -136,7 +136,7 @@ export default function WishDetailScreen() {
 
   return (
     <View style={styles.screen}>
-    <Scroll scrollRef={scrollRef} style={showFooter ? styles.withFooter : undefined}>
+    <Scroll moduleGradient="finances" scrollRef={scrollRef} style={showFooter ? styles.withFooter : undefined}>
       <FinanceScreenHeader
         title={item.name}
         subtitle={item.category || undefined}

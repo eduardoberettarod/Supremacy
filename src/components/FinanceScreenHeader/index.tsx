@@ -16,7 +16,6 @@ export default function FinanceScreenHeader({ title, subtitle, right }: Props) {
     <View style={styles.header}>
       <BackButton onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Voltar" />
       <View style={styles.titleBlock}>
-        <Text style={styles.overline}>Financeiro</Text>
         <Text style={styles.title}>{title}</Text>
         {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
@@ -28,7 +27,6 @@ export default function FinanceScreenHeader({ title, subtitle, right }: Props) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   titleBlock: { flex: 1 },
-  overline: { color: colors.finances.medium, fontFamily: fonts.medium, fontSize: 12 },
-  title: { color: colors.white, fontFamily: fonts.semibold, fontSize: 22 },
+  title: { color: colors.white, fontFamily: fonts.semibold, fontSize: 20 },
   subtitle: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12 },
 });

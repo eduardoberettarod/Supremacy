@@ -19,7 +19,7 @@ export default function RecurringFormScreen() {
   const expense = expenses.find((current) => current.id === id);
 
   return (
-    <Scroll>
+    <Scroll moduleGradient="finances">
       <FinanceScreenHeader title={id ? 'Editar despesa' : 'Nova despesa recorrente'} />
       {id && !expense ? (
         <StateView

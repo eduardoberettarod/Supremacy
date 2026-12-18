@@ -49,7 +49,7 @@ export default function WishlistScreen() {
   );
 
   return (
-    <Scroll>
+    <Scroll moduleGradient="finances">
       <FinanceScreenHeader
         title="Metas"
         right={

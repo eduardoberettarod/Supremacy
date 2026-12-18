@@ -18,7 +18,7 @@ export default function WishFormScreen() {
     Alert.alert('Imagem não salva', 'A meta foi salva, mas a imagem não. Tente adicioná-la em "Editar meta".');
 
   return (
-    <Scroll>
+    <Scroll moduleGradient="finances">
       <FinanceScreenHeader title={id ? 'Editar meta' : 'Nova meta'} />
       {id && !item ? (
         <StateView

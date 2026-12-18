@@ -72,7 +72,7 @@ export default function RecurringScreen() {
     router.push({ pathname: '/screens/finances/recurring/[id]', params: { id: expense.id } });
 
   return (
-    <Scroll>
+    <Scroll moduleGradient="finances">
       <FinanceScreenHeader
         title="Despesas recorrentes"
         subtitle="Contas que se repetem e seus vencimentos"

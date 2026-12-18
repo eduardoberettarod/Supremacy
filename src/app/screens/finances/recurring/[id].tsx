@@ -43,7 +43,7 @@ export default function RecurringDetailScreen() {
 
   if (!expense) {
     return (
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader title="Despesa recorrente" />
         <StateView
           loading={!loaded && loading}
@@ -145,7 +145,7 @@ export default function RecurringDetailScreen() {
   ];
 
   return (
-    <Scroll>
+    <Scroll moduleGradient="finances">
       <FinanceScreenHeader title={expense.name} right={<OptionsMenu disabled={busy} options={options} />} />
 
       <View style={styles.content}>

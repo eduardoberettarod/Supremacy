@@ -59,7 +59,7 @@ export default function CategoriesScreen() {
 
   return (
     <View style={styles.page}>
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader
           title="Categorias"
         />

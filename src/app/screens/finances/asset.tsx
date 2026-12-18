@@ -53,7 +53,7 @@ export default function AssetScreen() {
 
   if (!crypto && !currency) {
     return (
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader title="Ativo" />
         <View style={local.body}>
           <Notice text="Não foi possível encontrar este ativo." />
@@ -90,7 +90,7 @@ export default function AssetScreen() {
   ];
 
   return (
-    <Scroll>
+    <Scroll moduleGradient="finances">
       <FinanceScreenHeader title={name} subtitle={subtitle} />
 
       <View style={local.body}>

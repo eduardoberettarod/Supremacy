@@ -28,7 +28,7 @@ export default function CategoryEditScreen() {
 
   return (
     <View style={styles.page}>
-      <Scroll>
+      <Scroll moduleGradient="finances">
         <FinanceScreenHeader
           title="Editar categoria"
           subtitle={category ? (category.type === 'expense' ? 'Despesa' : 'Receita') : undefined}
