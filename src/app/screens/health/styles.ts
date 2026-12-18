@@ -27,9 +27,11 @@ export const styles = StyleSheet.create({
   },
   banner: {
     height: 240,
-    marginTop: 24,
+    marginTop: 10,
     overflow: 'hidden',
     borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.surface.border,
   },
   bannerImage: {
     ...StyleSheet.absoluteFillObject,
