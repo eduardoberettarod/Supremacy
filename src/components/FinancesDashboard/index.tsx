@@ -1,16 +1,22 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Href, router } from 'expo-router';
 
 import FinanceCard from '@/components/FinanceCard';
 import AnimatedFinancialValue from '@/components/AnimatedFinancialValue';
 import UpcomingBills from '@/components/UpcomingBills';
+import type { Bill } from '@/components/UpcomingBills';
+import { iconGlyph } from '@/constants/categoryOptions';
 import { useCategories } from '@/hooks/useCategories';
+import { useRecurringExpenses } from '@/hooks/useRecurringExpenses';
 import { useSalary } from '@/hooks/useSalary';
 import { useWishlist } from '@/hooks/useWishlist';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatCurrency } from '@/utils/currency';
+import { localDateKey } from '@/utils/localDate';
+import { DUE_SOON_DAYS, daysUntil, shortDateLabel } from '@/utils/recurrence';
+import { recurringSummary, upcomingExpenses } from '@/utils/recurringDisplay';
 import { useFxQuotes } from '@/hooks/useMarketData';
 import { deltaColor } from '@/components/Market/ui';
 import { formatBRL, formatPercent } from '@/utils/marketFormat';
@@ -21,7 +27,7 @@ type Feature = 'transactions' | 'recurring' | 'wishlist' | 'market' | 'categorie
 // troque o null pela rota (ex.: '/screens/finances/categories').
 const ROUTES: Record<Feature, Href | null> = {
   transactions: null,
-  recurring: null,
+  recurring: '/screens/finances/recurring',
   wishlist: '/screens/finances/wishlist',
   market: '/screens/finances/market',
   categories: '/screens/finances/categories',
@@ -32,19 +38,23 @@ const open = (feature: Feature) => {
   if (route) router.push(route);
 };
 
-// CONECTAR A CONTA AQUI quando existir a página de detalhe, por exemplo:
-// (id) => ({ pathname: '/screens/finances/bill/[id]', params: { id } })
-const BILL_ROUTE = null as ((billId: string) => Href) | null;
+// Toque numa conta do dashboard abre o detalhe da despesa recorrente.
+const BILL_ROUTE = (billId: string): Href => ({
+  pathname: '/screens/finances/recurring/[id]',
+  params: { id: billId },
+});
 
 const openBill = (billId: string) => {
-  if (BILL_ROUTE) router.push(BILL_ROUTE(billId));
+  router.push(BILL_ROUTE(billId));
 };
 
-// Dados fictícios, apenas para visualização
+// Dados fictícios, apenas para visualização (Movimentações ainda não tem página nem dados reais)
 const MOCK = {
   transactions: { income: 5, expense: 19 },
-  recurring: { total: 6, pending: 2 },
 };
+
+const UPCOMING_LIMIT = 5; // linhas da seção "Próximos vencimentos"
+const SOON_DAYS = 1; // hoje ou amanhã recebe o destaque de data
 
 // Barra dividida em duas partes proporcionais
 function SplitBar({ first, second }: { first: number; second: number }) {
@@ -57,7 +67,7 @@ function SplitBar({ first, second }: { first: number; second: number }) {
 }
 
 export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
-  const { transactions, recurring } = MOCK;
+  const { transactions } = MOCK;
   const wishlist = useWishlist();
   const activeWishes = wishlist.items.filter((item) => item.status === 'wanted');
   const wishesTotal = activeWishes.reduce((sum, item) => sum + Math.round(item.price * 100), 0) / 100;
@@ -74,6 +84,45 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
   const incomeCategories = financialCategories.filter((category) => category.type === 'income').length;
   const expenseCategories = financialCategories.filter((category) => category.type === 'expense').length;
   const categoriesUnavailable = !categoriesLoaded && !categoriesLoading;
+
+  // Despesas recorrentes reais: mesmo cache da tela de despesas recorrentes.
+  const recurringData = useRecurringExpenses();
+  const todayKey = localDateKey(new Date());
+  const recurring = useMemo(
+    () => recurringSummary(recurringData.expenses, todayKey),
+    [recurringData.expenses, todayKey],
+  );
+  const bills = useMemo<Bill[]>(() => {
+    const byId = new Map(financialCategories.map((category) => [category.id, category]));
+    return upcomingExpenses(recurringData.expenses, todayKey)
+      .slice(0, UPCOMING_LIMIT)
+      .map((expense) => {
+        const category = byId.get(expense.categoryId);
+        return {
+          id: expense.id,
+          color: category?.color ?? colors.finances.light,
+          name: expense.name,
+          icon: iconGlyph(category?.iconKey ?? 'other'),
+          due: shortDateLabel(expense.nextDueDate),
+          amount: formatCurrency(expense.amount),
+          soon: daysUntil(expense.nextDueDate, todayKey) <= SOON_DAYS,
+        };
+      });
+  }, [recurringData.expenses, financialCategories, todayKey]);
+  const billsEmptyMessage = !recurringData.loaded
+    ? recurringData.error
+      ? 'Não foi possível carregar os vencimentos.'
+      : 'Carregando vencimentos...'
+    : `Nenhuma conta vence hoje nem nos próximos ${DUE_SOON_DAYS} dias.`;
+  const recurringCaption = !recurringData.loaded
+    ? recurringData.error
+      ? 'Não foi possível carregar'
+      : 'Carregando despesas'
+    : recurring.total === 0
+      ? 'Nenhuma cadastrada'
+      : recurring.pending === 0
+        ? 'Nenhuma pendente'
+        : `${recurring.pending} ${recurring.pending === 1 ? 'pendente' : 'pendentes'}`;
 
   return (
     <View style={styles.grid}>
@@ -96,24 +145,28 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
           style={styles.wide}
           title="Despesas recorrentes"
           icon="calendar-sync-outline"
-          value={String(recurring.total)}
-          unit="contas"
-          caption={`${recurring.pending} pendentes`}
+          value={recurringData.loaded ? String(recurring.total) : recurringData.error ? '—' : '...'}
+          unit={recurring.total === 1 ? 'conta' : 'contas'}
+          caption={recurringCaption}
           onPress={() => open('recurring')}
         >
-          {/* um traço por conta; os apagados estão pendentes */}
+          {/* um traço por conta ativa; os apagados estão pendentes neste mês */}
           <View style={styles.bar}>
-            {Array.from({ length: recurring.total }, (_, i) => (
-              <View
-                key={i}
-                style={[styles.segment, {
-                  flex: 1,
-                  backgroundColor: i < recurring.total - recurring.pending
-                    ? colors.finances.medium
-                    : colors.surface.raised,
-                }]}
-              />
-            ))}
+            {recurringData.loaded && recurring.total > 0 ? (
+              Array.from({ length: recurring.total }, (_, i) => (
+                <View
+                  key={i}
+                  style={[styles.segment, {
+                    flex: 1,
+                    backgroundColor: i < recurring.total - recurring.pending
+                      ? colors.finances.medium
+                      : colors.surface.raised,
+                  }]}
+                />
+              ))
+            ) : (
+              <View style={[styles.segment, { flex: 1, backgroundColor: colors.surface.raised }]} />
+            )}
           </View>
         </FinanceCard>
 
@@ -240,6 +293,8 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
 
       {/* O marginTop da seção soma ao gap do grid, separando-a dos cards */}
       <UpcomingBills
+        bills={bills}
+        emptyMessage={billsEmptyMessage}
         valuesVisible={valuesVisible}
         onSeeAll={() => open('recurring')}
         onPressBill={openBill}

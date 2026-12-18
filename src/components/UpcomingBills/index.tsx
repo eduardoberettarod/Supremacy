@@ -6,9 +6,9 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import AnimatedFinancialValue from '@/components/AnimatedFinancialValue';
 
-type Bill = {
+export type Bill = {
   id: string;
-  category: keyof typeof colors.finances.categories;
+  color: string; // cor da categoria
   name: string;
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
   due: string;
@@ -16,22 +16,15 @@ type Bill = {
   soon?: boolean; // destaque visual de vencimento próximo
 };
 
-// Dados fictícios, já em ordem de vencimento
-const BILLS: Bill[] = [
-  { id: 'internet', category: 'internet', name: 'Internet', icon: 'wifi', due: '15/12', amount: 'R$ 119,90', soon: true },
-  { id: 'spotify', category: 'streaming', name: 'Spotify', icon: 'music-note-outline', due: '16/12', amount: 'R$ 21,90', soon: true },
-  { id: 'gym', category: 'fitness', name: 'Academia', icon: 'dumbbell', due: '17/12', amount: 'R$ 89,90', soon: true },
-  { id: 'energy', category: 'energy', name: 'Energia elétrica', icon: 'lightning-bolt-outline', due: '18/12', amount: 'R$ 164,50' },
-  { id: 'netflix', category: 'streaming', name: 'Netflix', icon: 'television-play', due: '20/12', amount: 'R$ 44,90' },
-];
-
 type Props = {
+  bills: readonly Bill[]; // já em ordem de vencimento
+  emptyMessage: string; // mostrado quando não há nenhuma conta para listar
   valuesVisible: boolean;
-  onSeeAll?: () => void; // conectar quando a página de despesas recorrentes existir
+  onSeeAll?: () => void;
   onPressBill?: (billId: string) => void;
 };
 
-export default function UpcomingBills({ valuesVisible, onSeeAll, onPressBill }: Props) {
+export default function UpcomingBills({ bills, emptyMessage, valuesVisible, onSeeAll, onPressBill }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -52,8 +45,10 @@ export default function UpcomingBills({ valuesVisible, onSeeAll, onPressBill }: 
         <Text style={[styles.columnLabel, styles.amountColumn]}>Valor</Text>
       </View>
 
-      {BILLS.map((bill) => {
-        const color = colors.finances.categories[bill.category];
+      {bills.length === 0 && <Text style={styles.empty}>{emptyMessage}</Text>}
+
+      {bills.map((bill) => {
+        const color = bill.color;
 
         return (
           <TouchableOpacity
@@ -109,6 +104,7 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, minHeight: 60 },
   columns: { minHeight: 40 },
+  empty: { paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.regular, fontSize: 13, color: colors.gray[500] },
   columnLabel: { fontFamily: fonts.regular, fontSize: 11, color: colors.gray[600] },
   nameColumn: { flex: 1 },
   dueColumn: { width: 66, textAlign: 'right' },
