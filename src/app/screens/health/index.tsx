@@ -1,6 +1,7 @@
-import { View, Text } from "react-native";
+import { Pressable, View, Text } from "react-native";
 import { router } from "expo-router";
 import { colors } from "@/theme/colors";
+import { BlurView } from "expo-blur";
 
 import Scroll from "@/components/Scroll";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
@@ -15,9 +16,11 @@ import { useSleepRecords } from "@/hooks/useSleepRecords";
 import { formatClock } from "@/utils/sleep";
 import LargeCard from "@/components/LargeCard";
 import { Entypo } from "@expo/vector-icons";
+import { Image } from "expo-image";
 
 const HEADER_GRADIENT = require("@/assets/image/gradient-health.png");
 const HEADER_GRADIENT_RATIO = 1028 / 385;
+const HEALTH_BANNER = require("@/assets/image/bannerHealth.jpeg");
 
 // Fora do componente para manter a referência estável (memo dos cards).
 const openHydration = () => router.push("/screens/health/hydration");
@@ -36,8 +39,8 @@ export default function HealthScreen() {
       <HeaderGradientImage
         source={HEADER_GRADIENT}
         aspectRatio={HEADER_GRADIENT_RATIO}
-        origin="bottom"
-        rotation={180}
+        origin="top"
+        rotation={0}
       />
       <Scroll>
         <View style={styles.content}>
@@ -75,6 +78,38 @@ export default function HealthScreen() {
                 loading={sleepLoading}
                 onPress={openSleep}
               />
+            </View>
+          </View>
+
+          <View style={styles.banner}>
+            <Image
+              source={HEALTH_BANNER}
+              style={styles.bannerImage}
+              contentFit="cover"
+            />
+            <View style={styles.bannerContent}>
+              <View>
+                <Text style={styles.bannerTitle}>Sua saúde em foco</Text>
+                <Text style={styles.bannerSubtitle}>
+                  Acompanhe seus indicadores
+                </Text>
+              </View>
+
+              <BlurView intensity={45} tint="dark" style={styles.bannerCard}>
+                <Text style={styles.bannerCardText}>
+                  Confira seus dados de composição corporal
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={openBody}
+                  style={({ pressed }) => [
+                    styles.bannerButton,
+                    pressed && styles.bannerButtonPressed,
+                  ]}
+                >
+                  <Text style={styles.bannerButtonText}>Ver dados</Text>
+                </Pressable>
+              </BlurView>
             </View>
           </View>
         </View>

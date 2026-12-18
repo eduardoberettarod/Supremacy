@@ -25,4 +25,62 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 12.5
   },
+  banner: {
+    height: 240,
+    marginTop: 24,
+    overflow: 'hidden',
+    borderRadius: 22,
+  },
+  bannerImage: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  bannerContent: {
+    flex: 1,
+    justifyContent: 'space-between',
+    padding: 16,
+  },
+  bannerTitle: {
+    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 20,
+  },
+  bannerSubtitle: {
+    color: colors.gray[200],
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    marginTop: 4,
+  },
+  bannerCard: {
+    width: '78%',
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    overflow: 'hidden',
+    padding: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  bannerCardText: {
+    flex: 1,
+    color: colors.white,
+    fontFamily: fonts.medium,
+    fontSize: 11,
+  },
+  bannerButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: colors.health.medium,
+  },
+  bannerButtonPressed: {
+    opacity: 0.75,
+  },
+  bannerButtonText: {
+    color: colors.black,
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+  },
 });
