@@ -38,7 +38,7 @@ const Row = memo(function Row({ category, onDelete, onEdit }: { category: Financ
         accessibilityLabel={`Editar ${category.name}`}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-      <View style={[styles.badge, { backgroundColor: withAlpha(category.color, 0.14) }]}>
+      <View style={[styles.badge, { backgroundColor: withAlpha(category.color, 0.14), borderColor: category.color }]}>
         <MaterialCommunityIcons name={iconGlyph(category.iconKey)} size={22} color={category.color} />
       </View>
       <View style={styles.body}>

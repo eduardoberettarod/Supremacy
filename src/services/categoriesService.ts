@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
+  ADDITIONAL_DEFAULT_CATEGORIES,
   DEFAULT_CATEGORIES,
   DEFAULT_INCOME_CATEGORIES,
   DEFAULT_COLOR,
@@ -60,6 +61,7 @@ type IconMap = Record<string, CategoryIconKey>;
 
 const iconsStorageKey = (userId: string) => `@supremacy/finance/category-icons:${userId}`;
 const seededStorageKey = (userId: string) => `@supremacy/finance/default-categories-seeded:${userId}`;
+const seededAdditionalStorageKey = (userId: string) => `@supremacy/finance/additional-default-categories-seeded:${userId}`;
 const seededIncomeStorageKey = (userId: string) => `@supremacy/finance/default-income-categories-seeded:${userId}`;
 
 async function readIcons(userId: string): Promise<IconMap> {
@@ -201,6 +203,14 @@ export async function fetchCategories(userId: string): Promise<FinancialCategory
     seededStorageKey(userId),
     'criar as categorias padrão',
   );
+  const seededAdditionalExpenses = await seedCategoriesOnce(
+    userId,
+    rows,
+    'expense',
+    ADDITIONAL_DEFAULT_CATEGORIES,
+    seededAdditionalStorageKey(userId),
+    'criar as novas categorias padrão',
+  );
   const seededIncome = await seedCategoriesOnce(
     userId,
     rows,
@@ -209,7 +219,7 @@ export async function fetchCategories(userId: string): Promise<FinancialCategory
     seededIncomeStorageKey(userId),
     'criar as categorias padrão de receita',
   );
-  if (seededExpenses || seededIncome) rows = await fetchRows(userId);
+  if (seededExpenses || seededAdditionalExpenses || seededIncome) rows = await fetchRows(userId);
 
   const icons = await readIcons(userId);
   return rows.map((row) => toCategory(row, icons));

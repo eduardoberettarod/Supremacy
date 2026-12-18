@@ -8,12 +8,17 @@ export type IconGlyph = ComponentProps<typeof MaterialCommunityIcons>['name'];
 export const CATEGORY_ICONS = [
   { key: 'food', label: 'Comida', glyph: 'silverware-fork-knife' },
   { key: 'car', label: 'Carro', glyph: 'car-outline' },
+  { key: 'bus', label: 'Ônibus', glyph: 'bus' },
   { key: 'shopping', label: 'Compras', glyph: 'shopping-outline' },
   { key: 'leisure', label: 'Lazer', glyph: 'gamepad-variant-outline' },
+  { key: 'maintenance', label: 'Reparos', glyph: 'wrench-outline' },
   { key: 'home', label: 'Moradia', glyph: 'home-outline' },
   { key: 'health', label: 'Saúde', glyph: 'medical-bag' },
   { key: 'studies', label: 'Estudos', glyph: 'book-open-page-variant-outline' },
   { key: 'travel', label: 'Viagens', glyph: 'airplane' },
+  { key: 'fitness', label: 'Academia', glyph: 'dumbbell' },
+  { key: 'subscription', label: 'Assinatura', glyph: 'credit-card-outline' },
+  { key: 'dating', label: 'Encontros', glyph: 'glass-flute' },
   { key: 'work', label: 'Trabalho', glyph: 'briefcase-outline' },
   { key: 'bills', label: 'Contas', glyph: 'lightbulb-outline' },
   { key: 'salary', label: 'Salário', glyph: 'cash-multiple' },
@@ -33,7 +38,7 @@ export const isIconKey = (value: unknown): value is CategoryIconKey =>
 export const iconGlyph = (key: string): IconGlyph =>
   CATEGORY_ICONS.find((icon) => icon.key === key)?.glyph ?? 'tag-outline';
 
-/* ---------- Paleta de identidade visual (14 cores) ---------- */
+/* ---------- Paleta de identidade visual (21 cores) ---------- */
 
 export const CATEGORY_COLORS = [
   { key: 'purple', label: 'Roxo Finanças', value: '#B794F6' },
@@ -50,6 +55,13 @@ export const CATEGORY_COLORS = [
   { key: 'magenta', label: 'Magenta', value: '#E879F9' },
   { key: 'cyan', label: 'Ciano', value: '#22D3EE' },
   { key: 'bronze', label: 'Bronze', value: '#C8A27C' },
+  { key: 'red', label: 'Vermelho', value: '#EF4444' },
+  { key: 'green', label: 'Verde', value: '#22C55E' },
+  { key: 'yellow', label: 'Amarelo', value: '#FDE047' },
+  { key: 'navy', label: 'Azul-marinho', value: '#2563EB' },
+  { key: 'violet', label: 'Violeta', value: '#A78BFA' },
+  { key: 'slate', label: 'Cinza', value: '#94A3B8' },
+  { key: 'rose', label: 'Rosa-claro', value: '#FB7185' },
 ] as const;
 
 export type CategoryColorKey = (typeof CATEGORY_COLORS)[number]['key'];
@@ -80,6 +92,12 @@ export const DEFAULT_CATEGORIES: readonly { name: string; iconKey: CategoryIconK
   { name: 'Contas', iconKey: 'bills', color: COLOR.amber },
 ];
 
+export const ADDITIONAL_DEFAULT_CATEGORIES: readonly { name: string; iconKey: CategoryIconKey; color: string }[] = [
+  { name: 'Academia', iconKey: 'fitness', color: COLOR.emerald },
+  { name: 'Assinatura', iconKey: 'subscription', color: COLOR.blue },
+  { name: 'Encontros', iconKey: 'dating', color: COLOR.pink },
+];
+
 export const DEFAULT_INCOME_CATEGORIES: readonly { name: string; iconKey: CategoryIconKey; color: string }[] = [
   { name: 'Salário', iconKey: 'salary', color: COLOR.emerald },
   { name: 'Freelance', iconKey: 'work', color: COLOR.blue },
@@ -99,4 +117,6 @@ export const nameKey = (name: string) =>
   normalizeName(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export const defaultIconKeyForName = (name: string): CategoryIconKey | undefined =>
-  [...DEFAULT_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES].find((d) => nameKey(d.name) === nameKey(name))?.iconKey;
+  [...DEFAULT_CATEGORIES, ...ADDITIONAL_DEFAULT_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES].find(
+    (d) => nameKey(d.name) === nameKey(name),
+  )?.iconKey;

@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   sectionTitle: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.surface.border },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  badge: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 2 },
   name: { color: colors.white, fontFamily: fonts.semibold, fontSize: 15 },
   meta: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12 },

@@ -194,7 +194,7 @@ function CategoryForm({
                 accessibilityState={{ selected }}
                 style={styles.iconCell}
               >
-                <View style={[styles.iconBox, selected && { borderColor: color, backgroundColor: withAlpha(color, 0.14) }]}>
+                <View style={[styles.iconBox, selected && { borderWidth: 2, borderColor: color, backgroundColor: withAlpha(color, 0.14) }]}>
                   <MaterialCommunityIcons name={icon.glyph} size={22} color={selected ? color : colors.gray[400]} />
                   <Text numberOfLines={1} style={[styles.iconLabel, selected && styles.iconLabelSelected]}>
                     {icon.label}
