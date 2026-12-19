@@ -87,7 +87,9 @@ export default function RecurringDetailScreen() {
             void run(async () => {
               const result = await pay(expense, category?.name ?? null);
               if (result.alreadyProcessed) Alert.alert('Já registrado', 'Este vencimento já tinha sido marcado como pago.');
-              else if (result.historyFailed) {
+              else if (result.transactionFailed) {
+                Alert.alert('Pagamento registrado', 'O pagamento foi salvo. A saída aparecerá em Movimentações na próxima vez que você abrir a página.');
+              } else if (result.historyFailed) {
                 Alert.alert('Pagamento registrado', 'O pagamento foi salvo. O histórico deste aparelho será atualizado automaticamente na próxima vez que você abrir a tela.');
               }
             }),

@@ -3,9 +3,12 @@ import { useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { createUserResource } from '@/hooks/createUserResource';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
+import { refreshTransactions } from '@/hooks/useTransactions';
 import { deleteRecurringImage, saveRecurringImage } from '@/services/recurringImageStorage';
 import * as service from '@/services/recurringExpensesService';
 import type { RecurringExpense, RecurringExpenseInput, StatusAction } from '@/services/recurringExpensesService';
+import { registerOccurrenceTransaction } from '@/services/recurringTransactionsService';
+import { ensureDefaultAccount } from '@/services/transactionsService';
 import * as payments from '@/services/recurringPaymentsStorage';
 import type { PaymentsByExpense, RecurringPayment, RemotePayment } from '@/services/recurringPaymentsStorage';
 
@@ -54,7 +57,7 @@ const EMPTY_PAYMENTS: PaymentsByExpense = {};
 // 'keep' mantém a imagem; 'remove' apaga; uma string é o arquivo novo escolhido na galeria.
 export type ImageChange = 'keep' | 'remove' | { uri: string };
 
-export type PayResult = { alreadyProcessed: boolean; historyFailed: boolean };
+export type PayResult = { alreadyProcessed: boolean; historyFailed: boolean; transactionFailed: boolean };
 
 export function useRecurringExpenses() {
   const { session } = useAuth();
@@ -126,6 +129,7 @@ export function useRecurringExpenses() {
    * Pagamento: o banco registra a ocorrência e avança o vencimento numa transação só;
    * depois o histórico local recebe o registro (idempotente pelo id da ocorrência).
    * Se o vencimento já estava pago, a reconciliação traz o registro que faltar no histórico local.
+   * Por fim, o pagamento gera a saída correspondente em Movimentações (com o mesmo logo da despesa).
    */
   const pay = async (expense: RecurringExpense, categoryName: string | null): Promise<PayResult> => {
     const uid = requireUser();
@@ -162,7 +166,19 @@ export function useRecurringExpenses() {
           payments: history ?? base.payments,
         };
       });
-      return { alreadyProcessed: false, historyFailed };
+
+      // O pagamento já está confirmado: a saída em Movimentações é a etapa seguinte. Se falhar, o
+      // pagamento continua válido e a página de Movimentações cria a saída que faltar ao abrir
+      // (idempotente: o banco devolve a mesma movimentação se ela já existir).
+      let transactionFailed = false;
+      try {
+        const accountId = await ensureDefaultAccount(uid);
+        await registerOccurrenceTransaction(uid, paid.occurrenceId, accountId);
+        await refreshTransactions(uid);
+      } catch {
+        transactionFailed = true;
+      }
+      return { alreadyProcessed: false, historyFailed, transactionFailed };
     } catch (error) {
       if (!(error instanceof service.AlreadyProcessedError)) throw error;
 
@@ -171,7 +187,7 @@ export function useRecurringExpenses() {
       const synced = await syncHistory(uid, known);
       const historyFailed = synced.failed;
       await resource.load(uid, true);
-      return { alreadyProcessed: true, historyFailed };
+      return { alreadyProcessed: true, historyFailed, transactionFailed: false };
     }
   };
 

@@ -9,6 +9,7 @@ import type { Bill } from '@/components/UpcomingBills';
 import { iconGlyph } from '@/constants/categoryOptions';
 import { useCategories } from '@/hooks/useCategories';
 import { useRecurringExpenses } from '@/hooks/useRecurringExpenses';
+import { useTransactions } from '@/hooks/useTransactions';
 import { useSalary } from '@/hooks/useSalary';
 import { useWishlist } from '@/hooks/useWishlist';
 import { colors } from '@/theme/colors';
@@ -17,16 +18,15 @@ import { formatCurrency } from '@/utils/currency';
 import { localDateKey } from '@/utils/localDate';
 import { DUE_SOON_DAYS, daysUntil, shortDateLabel } from '@/utils/recurrence';
 import { recurringSummary, upcomingExpenses } from '@/utils/recurringDisplay';
+import { monthSummary } from '@/utils/transactionsDisplay';
 import { useFxQuotes } from '@/hooks/useMarketData';
 import { deltaColor } from '@/components/Market/ui';
 import { formatBRL, formatPercent } from '@/utils/marketFormat';
 
 type Feature = 'transactions' | 'recurring' | 'wishlist' | 'market' | 'categories';
 
-// CONECTAR NAVEGAÇÃO AQUI: as páginas ainda não existem. Ao criar cada uma,
-// troque o null pela rota (ex.: '/screens/finances/categories').
 const ROUTES: Record<Feature, Href | null> = {
-  transactions: null,
+  transactions: '/screens/finances/transactions',
   recurring: '/screens/finances/recurring',
   wishlist: '/screens/finances/wishlist',
   market: '/screens/finances/market',
@@ -48,16 +48,18 @@ const openBill = (billId: string) => {
   router.push(BILL_ROUTE(billId));
 };
 
-// Dados fictícios, apenas para visualização (Movimentações ainda não tem página nem dados reais)
-const MOCK = {
-  transactions: { income: 5, expense: 19 },
-};
-
 const UPCOMING_LIMIT = 5; // linhas da seção "Próximos vencimentos"
 const SOON_DAYS = 1; // hoje ou amanhã recebe o destaque de data
 
 // Barra dividida em duas partes proporcionais
 function SplitBar({ first, second }: { first: number; second: number }) {
+  if (first + second === 0) {
+    return (
+      <View style={styles.bar}>
+        <View style={[styles.segment, { flex: 1, backgroundColor: colors.surface.raised }]} />
+      </View>
+    );
+  }
   return (
     <View style={styles.bar}>
       <View style={[styles.segment, { flex: first, backgroundColor: colors.finances.light }]} />
@@ -67,7 +69,15 @@ function SplitBar({ first, second }: { first: number; second: number }) {
 }
 
 export default function FinancesDashboard({ valuesVisible }: { valuesVisible: boolean }) {
-  const { transactions } = MOCK;
+  // Movimentações reais do mês: mesmo cache da página de movimentações.
+  const transactionsData = useTransactions();
+  const transactions = useMemo(
+    () => {
+      const month = monthSummary(transactionsData.transactions, localDateKey(new Date()));
+      return { income: month.incomeCount, expense: month.expenseCount };
+    },
+    [transactionsData.transactions],
+  );
   const wishlist = useWishlist();
   const activeWishes = wishlist.items.filter((item) => item.status === 'wanted');
   const wishesTotal = activeWishes.reduce((sum, item) => sum + Math.round(item.price * 100), 0) / 100;
@@ -131,9 +141,15 @@ export default function FinancesDashboard({ valuesVisible }: { valuesVisible: bo
         style={styles.featured}
         title="Movimentações"
         icon="swap-vertical"
-        value={String(transactions.income + transactions.expense)}
+        value={transactionsData.loaded ? String(transactions.income + transactions.expense) : transactionsData.error ? '—' : '...'}
         unit="este mês"
-        caption={`${transactions.income} entradas · ${transactions.expense} saídas`}
+        caption={
+          transactionsData.loaded
+            ? `${transactions.income} ${transactions.income === 1 ? 'entrada' : 'entradas'} · ${transactions.expense} ${transactions.expense === 1 ? 'saída' : 'saídas'}`
+            : transactionsData.error
+              ? 'Não foi possível carregar'
+              : 'Carregando movimentações'
+        }
         onPress={() => open('transactions')}
       >
         <SplitBar first={transactions.income} second={transactions.expense} />
