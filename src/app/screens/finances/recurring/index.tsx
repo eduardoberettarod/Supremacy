@@ -7,6 +7,7 @@ import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ChipTabs from '@/components/Recurring/ChipTabs';
 import DueCard from '@/components/Recurring/DueCard';
 import ExpenseCard, { ExpenseList } from '@/components/Recurring/ExpenseCard';
+import SortDropdown from '@/components/Recurring/SortDropdown';
 import Scroll from '@/components/Scroll';
 import { StateView } from '@/components/Wishlist/ui';
 import { useCategories } from '@/hooks/useCategories';
@@ -20,28 +21,27 @@ import { DUE_SOON_DAYS, monthlyEquivalent, recurrenceStatus } from '@/utils/recu
 import type { RecurrenceStatus } from '@/utils/recurrence';
 import { expenseSituation, nextDueText, upcomingExpenses } from '@/utils/recurringDisplay';
 
-type Filter = 'all' | RecurrenceStatus;
-type Sort = 'name' | 'high' | 'low' | 'due';
+type Filter = 'all' | 'active' | 'paused';
+type Sort = 'due' | 'name' | 'amount';
 
 const FILTERS: readonly { key: Filter; label: string }[] = [
   { key: 'all', label: 'Todas' },
   { key: 'active', label: 'Ativas' },
   { key: 'paused', label: 'Pausadas' },
-  { key: 'ended', label: 'Encerradas' },
 ];
 
 const SORTS: readonly { key: Sort; label: string }[] = [
   { key: 'due', label: 'Próximo vencimento' },
   { key: 'name', label: 'Nome' },
-  { key: 'high', label: 'Maior valor' },
-  { key: 'low', label: 'Menor valor' },
+  { key: 'amount', label: 'Valor' },
 ];
 
+// Sentido padrão de cada ordenação: vencimento mais próximo, A-Z e menor valor primeiro.
+// A seta ao lado do menu inverte o sentido (mais distante, Z-A, maior valor primeiro).
 const COMPARATORS: Record<Sort, (a: RecurringExpense, b: RecurringExpense) => number> = {
-  name: (a, b) => a.name.localeCompare(b.name, 'pt-BR'),
-  high: (a, b) => b.amount - a.amount,
-  low: (a, b) => a.amount - b.amount,
   due: (a, b) => a.nextDueDate.localeCompare(b.nextDueDate),
+  name: (a, b) => a.name.localeCompare(b.name, 'pt-BR'),
+  amount: (a, b) => a.amount - b.amount,
 };
 
 const STATUS_RANK: Record<RecurrenceStatus, number> = { active: 0, paused: 1, ended: 2 };
@@ -52,6 +52,7 @@ export default function RecurringScreen() {
   const { categories } = useCategories();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('due');
+  const [descending, setDescending] = useState(false);
 
   const todayKey = localDateKey(new Date());
   const categoryById = useMemo(() => new Map(categories.map((category) => [category.id, category])), [categories]);
@@ -68,7 +69,7 @@ export default function RecurringScreen() {
   // Ativas primeiro; pausadas e encerradas sempre no fim, mantendo a ordenação escolhida dentro de cada grupo.
   const visible = expenses
     .filter((expense) => filter === 'all' || recurrenceStatus(expense) === filter)
-    .sort((a, b) => STATUS_RANK[recurrenceStatus(a)] - STATUS_RANK[recurrenceStatus(b)] || COMPARATORS[sort](a, b));
+    .sort((a, b) => STATUS_RANK[recurrenceStatus(a)] - STATUS_RANK[recurrenceStatus(b)] || (descending ? -1 : 1) * COMPARATORS[sort](a, b) || a.name.localeCompare(b.name, 'pt-BR'));
 
   const add = () => router.push('/screens/finances/recurring/form');
   const open = (expense: RecurringExpense) =>
@@ -140,7 +141,13 @@ export default function RecurringScreen() {
               <View style={styles.group}>
                 <Text style={styles.section}>Todas as despesas</Text>
                 <ChipTabs options={FILTERS} value={filter} onChange={setFilter} />
-                <ChipTabs options={SORTS} value={sort} onChange={setSort} />
+                <SortDropdown
+                  options={SORTS}
+                  value={sort}
+                  onChange={setSort}
+                  descending={descending}
+                  onToggleDirection={() => setDescending((value) => !value)}
+                />
 
                 {visible.length === 0 ? (
                   <StateView message="Nenhuma despesa nesta situação." />
