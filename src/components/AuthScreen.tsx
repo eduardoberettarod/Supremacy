@@ -1,13 +1,23 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-
-import { useAuth } from '@/contexts/AuthContext';
-import Gradient from '@/components/Gradient';
-import { colors } from '@/theme/colors';
-import { fonts } from '@/theme/fonts';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import Gradient from '@/components/Gradient';
+import { useAuth } from '@/contexts/AuthContext';
+import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 const AUTH_GRADIENT = [colors.red[400], colors.red[600], colors.red[800]] as const;
 
@@ -20,8 +30,10 @@ export default function AuthScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
 
   const insets = useSafeAreaInsets();
+  const canSubmit = !isSubmitting && !!email.trim() && !!password;
 
   const changeMode = (nextIsSignUp: boolean) => {
     setIsSignUp(nextIsSignUp);
@@ -30,6 +42,7 @@ export default function AuthScreen() {
   };
 
   const submit = async () => {
+    if (!canSubmit) return;
     setError(null);
     setNotice(null);
     setIsSubmitting(true);
@@ -47,239 +60,166 @@ export default function AuthScreen() {
     }
   };
 
+  const message = error || sessionError;
+
   return (
-    <Gradient colors={AUTH_GRADIENT} style={styles.page} origin='top'>
-      <View style={{ paddingTop: insets.top + 15, paddingHorizontal: 18 }}>
-        <Image
-          source={require('../assets/image/supremacyIconWhite.png')}
-          style={{ width: 30, height: 30 }}
-          contentFit="contain"
-        />
-      </View>
-      <KeyboardAvoidingView
-        style={styles.content}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <View style={styles.form}>
-          <View style={styles.tabs}>
-            <Pressable
-              onPress={() => changeMode(false)}
-              disabled={isSubmitting}
-              accessibilityRole="button"
-              accessibilityState={{ selected: !isSignUp }}
-              style={[styles.tab, !isSignUp && styles.tabSelected]}
-            >
-              <Text style={[styles.tabLabel, !isSignUp && styles.tabLabelSelected]}>Entrar</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => changeMode(true)}
-              disabled={isSubmitting}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSignUp }}
-              style={[styles.tab, isSignUp && styles.tabSelected]}
-            >
-              <Text style={[styles.tabLabel, isSignUp && styles.tabLabelSelected]}>Criar conta</Text>
-            </Pressable>
+    <Gradient colors={AUTH_GRADIENT} style={styles.page} origin="top">
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.brand}>
+            <Image
+              source={require('../assets/image/supremacyIconWhite.png')}
+              style={styles.logo}
+              contentFit="contain"
+              accessibilityLabel="Supremacy"
+            />
+            <Text style={styles.title}>{isSignUp ? 'Criar sua conta' : 'Bem-vindo de volta'}</Text>
+            <Text style={styles.subtitle}>
+              {isSignUp ? 'Preencha os dados para começar.' : 'Entre para acessar o seu painel.'}
+            </Text>
           </View>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Identificador ou e-mail</Text>
-            <View style={styles.inputShell}>
-              <TextInput
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Digite seu e-mail"
-                placeholderTextColor={colors.gray[500]}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                textContentType="emailAddress"
-                editable={!isSubmitting}
-                accessibilityLabel="Identificador ou e-mail"
-                style={styles.input}
-              />
-            </View>
-          </View>
-
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Chave de acesso</Text>
-            <View style={styles.inputShell}>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Digite sua senha"
-                placeholderTextColor={colors.gray[500]}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                textContentType={isSignUp ? 'newPassword' : 'password'}
-                editable={!isSubmitting}
-                accessibilityLabel="Chave de acesso"
-                style={styles.input}
-              />
-              <Pressable
-                onPress={() => setShowPassword((visible) => !visible)}
-                accessibilityRole="button"
-                accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                style={styles.passwordVisibility}
-              >
-                <MaterialCommunityIcons
-                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={22}
-                  color={colors.gray[400]}
+          <View style={styles.form}>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>E-mail</Text>
+              <View style={[styles.inputShell, focused === 'email' && styles.inputFocused]}>
+                <MaterialCommunityIcons name="email-outline" size={20} color={colors.gray[500]} />
+                <TextInput
+                  value={email}
+                  onChangeText={setEmail}
+                  onFocus={() => setFocused('email')}
+                  onBlur={() => setFocused(null)}
+                  placeholder="voce@email.com"
+                  placeholderTextColor={colors.gray[600]}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  editable={!isSubmitting}
+                  accessibilityLabel="E-mail"
+                  style={styles.input}
                 />
-              </Pressable>
+              </View>
             </View>
-          </View>
 
-          {(error || sessionError) && <Text style={styles.error}>{error || sessionError}</Text>}
-          {notice && <Text style={styles.notice}>{notice}</Text>}
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>Senha</Text>
+              <View style={[styles.inputShell, focused === 'password' && styles.inputFocused]}>
+                <MaterialCommunityIcons name="lock-outline" size={20} color={colors.gray[500]} />
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  onFocus={() => setFocused('password')}
+                  onBlur={() => setFocused(null)}
+                  placeholder="Sua senha"
+                  placeholderTextColor={colors.gray[600]}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  textContentType={isSignUp ? 'newPassword' : 'password'}
+                  editable={!isSubmitting}
+                  returnKeyType="go"
+                  onSubmitEditing={() => void submit()}
+                  accessibilityLabel="Senha"
+                  style={styles.input}
+                />
+                <Pressable
+                  onPress={() => setShowPassword((visible) => !visible)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                >
+                  <MaterialCommunityIcons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={colors.gray[400]}
+                  />
+                </Pressable>
+              </View>
+            </View>
 
-          <Pressable
-            onPress={() => { void submit(); }}
-            disabled={isSubmitting || !email.trim() || !password}
-            accessibilityRole="button"
-            style={[styles.primaryButton, (isSubmitting || !email.trim() || !password) && styles.disabled]}
-          >
-            {isSubmitting ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <>
-                <MaterialCommunityIcons name="lock-open-outline" size={20} color={colors.white} />
-                <Text style={styles.primaryLabel}>{isSignUp ? 'Criar conta' : 'Desbloquear'}</Text>
-              </>
+            {!!message && (
+              <Text style={styles.error} accessibilityLiveRegion="polite">
+                {message}
+              </Text>
             )}
-          </Pressable>
+            {!!notice && <Text style={styles.notice}>{notice}</Text>}
 
-          <View style={styles.footer}>
-            <MaterialCommunityIcons name="shield-lock-outline" size={18} color={colors.red[400]} />
-            <Text style={styles.footerLabel}>Acesso protegido pela sua conta</Text>
+            <Pressable
+              onPress={() => void submit()}
+              disabled={!canSubmit}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.primaryButton, !canSubmit && styles.disabled, pressed && styles.pressed]}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <Text style={styles.primaryLabel}>{isSignUp ? 'Criar conta' : 'Entrar'}</Text>
+              )}
+            </Pressable>
           </View>
-        </View>
+
+          <View style={styles.switchRow}>
+            <Text style={styles.switchText}>{isSignUp ? 'Já tem uma conta?' : 'Ainda não tem conta?'}</Text>
+            <Pressable
+              onPress={() => changeMode(!isSignUp)}
+              disabled={isSubmitting}
+              hitSlop={8}
+              accessibilityRole="button"
+            >
+              <Text style={styles.switchLink}>{isSignUp ? 'Entrar' : 'Criar conta'}</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Gradient>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    backgroundColor: colors.black,
-  },
-  brand: {
-    paddingHorizontal: 18,
-  },
-  brandIcon: {
-    width: 30,
-    height: 30,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 24,
-  },
-  form: {
-    gap: 18,
-    padding: 24,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    backgroundColor: colors.surface.card,
-  },
-  tabs: {
-    flexDirection: 'row',
-    gap: 6,
-    padding: 5,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    backgroundColor: colors.black,
-  },
-  tab: {
-    flex: 1,
-    minHeight: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 11,
-  },
-  tabSelected: {
-    backgroundColor: colors.red[800],
-  },
-  tabLabel: {
-    color: colors.gray[300],
-    fontFamily: fonts.medium,
-    fontSize: 14,
-  },
-  tabLabelSelected: {
-    color: colors.white,
-    fontFamily: fonts.semibold,
-  },
-  fieldGroup: {
-    gap: 8,
-  },
-  fieldLabel: {
-    color: colors.gray[300],
-    fontFamily: fonts.medium,
-    fontSize: 13,
-  },
+  flex: { flex: 1 },
+  page: { flex: 1, backgroundColor: colors.black },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, gap: 32 },
+  brand: { alignItems: 'center', gap: 10 },
+  logo: { width: 72, height: 72, marginBottom: 8 },
+  title: { color: colors.white, fontFamily: fonts.bold, fontSize: 26, textAlign: 'center' },
+  subtitle: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 14, textAlign: 'center' },
+  form: { gap: 18 },
+  fieldGroup: { gap: 8 },
+  fieldLabel: { color: colors.gray[300], fontFamily: fonts.medium, fontSize: 13 },
   inputShell: {
-    minHeight: 52,
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
+    gap: 10,
+    paddingHorizontal: 16,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.surface.borderStrong,
-    backgroundColor: colors.black,
+    backgroundColor: colors.surface.card,
   },
-  input: {
-    flex: 1,
-    minHeight: 48,
-    paddingHorizontal: 14,
-    color: colors.white,
-    fontFamily: fonts.regular,
-    fontSize: 14,
-  },
-  passwordVisibility: {
-    padding: 14,
-  },
+  inputFocused: { borderColor: colors.red[400] },
+  input: { flex: 1, minHeight: 50, color: colors.white, fontFamily: fonts.regular, fontSize: 15 },
   primaryButton: {
-    minHeight: 52,
-    flexDirection: 'row',
-    gap: 10,
+    minHeight: 54,
+    marginTop: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 15,
+    borderRadius: 16,
     backgroundColor: colors.red[600],
   },
-  primaryLabel: {
-    color: colors.white,
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 16,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.surface.border,
-  },
-  footerLabel: {
-    color: colors.gray[300],
-    fontFamily: fonts.regular,
-    fontSize: 13,
-  },
-  error: {
-    color: colors.red[300],
-    fontFamily: fonts.regular,
-  },
-  notice: {
-    color: colors.gray[300],
-    fontFamily: fonts.regular,
-  },
+  primaryLabel: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
+  disabled: { opacity: 0.5 },
+  pressed: { opacity: 0.85 },
+  error: { color: colors.red[300], fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
+  notice: { color: colors.gray[300], fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
+  switchRow: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  switchText: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 14 },
+  switchLink: { color: colors.white, fontFamily: fonts.semibold, fontSize: 14 },
 });
