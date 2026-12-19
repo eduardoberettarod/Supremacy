@@ -51,27 +51,18 @@ const openBill = (billId: string) => {
 const UPCOMING_LIMIT = 5; // linhas da seção "Próximos vencimentos"
 const SOON_DAYS = 1; // hoje ou amanhã recebe o destaque de data
 
-// Círculos compactos preservam a largura pelo número de dígitos, sem revelar a contagem.
+// Contagem que respeita o botão de ocultar: um • por dígito (5 -> •, 12 -> ••, 120 -> •••).
+// É texto, não uma View: assim entra na linha de base do card e não sobrepõe a unidade nem a legenda.
 function CountValue({ value, visible, featured }: { value: number; visible: boolean; featured?: boolean }) {
-  const style = featured ? styles.featuredCount : styles.count;
-  if (visible) {
-    return (
-      <Text style={style} numberOfLines={1} accessibilityLabel={String(value)}>
-        {value}
-      </Text>
-    );
-  }
-  const dotSize = featured ? 10 : 8;
-  const lineHeight = featured ? 50 : 34;
+  const digits = String(Math.abs(value)).length;
   return (
-    <View accessible accessibilityLabel="Valor oculto" style={[styles.maskRow, { height: lineHeight }]}>
-      {Array.from({ length: String(Math.abs(value)).length }, (_, index) => (
-        <View
-          key={index}
-          style={{ width: dotSize, height: dotSize, borderRadius: dotSize / 2, backgroundColor: colors.white }}
-        />
-      ))}
-    </View>
+    <Text
+      style={featured ? styles.featuredCount : styles.count}
+      numberOfLines={1}
+      accessibilityLabel={visible ? String(value) : 'Valor oculto'}
+    >
+      {visible ? value : '•'.repeat(digits)}
+    </Text>
   );
 }
 
@@ -377,7 +368,6 @@ const styles = StyleSheet.create({
   cardValueAlignment: { alignSelf: 'center' },
   count: { fontFamily: fonts.medium, fontSize: 30, lineHeight: 34, color: colors.white },
   featuredCount: { fontFamily: fonts.medium, fontSize: 44, lineHeight: 50, color: colors.white },
-  maskRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   retry: { alignSelf: 'flex-start', paddingVertical: 4 },
   retryText: { color: colors.finances.light, fontFamily: fonts.medium, fontSize: 13 },
   pressed: { opacity: 0.6 },

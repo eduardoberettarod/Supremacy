@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, View, Text, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -13,6 +13,10 @@ import { styles } from "./style";
 import { fonts } from "@/theme/fonts";
 import AnimatedFinancialValue from "@/components/AnimatedFinancialValue";
 import { errorMessage } from "@/utils/errors";
+import { useTransactions } from "@/hooks/useTransactions";
+import { formatCurrency } from "@/utils/currency";
+import { localDateKey } from "@/utils/localDate";
+import { monthSummary, totalBalance } from "@/utils/transactionsDisplay";
 
 const HEADER_GRADIENT = require("@/assets/image/finances-header-gradient.png");
 const HEADER_GRADIENT_RATIO = 1028 / 392;
@@ -30,6 +34,11 @@ function formatPercentage(value: number) {
 export default function FinancesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { transactions, loaded: transactionsLoaded } = useTransactions();
+  const todayKey = localDateKey(new Date());
+  // Saldo: acumulado de sempre. Receita e despesa: só o mês atual (recomeçam no dia 1).
+  const balance = useMemo(() => totalBalance(transactions), [transactions]);
+  const month = useMemo(() => monthSummary(transactions, todayKey), [transactions, todayKey]);
   const [valuesVisible, setValuesVisible] = useState(false);
   const [visibilityReady, setVisibilityReady] = useState(false);
   const [dollarTrend, setDollarTrend] = useState<UsdBrlTrend | null>(null);
@@ -97,13 +106,17 @@ export default function FinancesScreen() {
             <Text style={styles.balanceLabel}>Seu saldo</Text>
           </View>
           <View style={styles.balanceValueRow}>
-            <AnimatedFinancialValue
-              value="R$ 12.480,50"
-              visible={valuesVisible}
-              style={styles.balanceValue}
-              containerStyle={styles.financialValueAlignment}
-              maskIconSize={8}
-            />
+            {transactionsLoaded ? (
+              <AnimatedFinancialValue
+                value={`${balance < 0 ? "-" : ""}${formatCurrency(Math.abs(balance))}`}
+                visible={valuesVisible}
+                style={styles.balanceValue}
+                containerStyle={styles.financialValueAlignment}
+                maskIconSize={8}
+              />
+            ) : (
+              <Text style={styles.balanceValue}>—</Text>
+            )}
             <Pressable
               onPress={() => setValuesVisible((visible) => !visible)}
               disabled={!visibilityReady}
@@ -120,21 +133,29 @@ export default function FinancesScreen() {
             </Pressable>
           </View>
           <View style={styles.transactionValues}>
-            <AnimatedFinancialValue
-              value="+R$ 3.250,00"
-              visible={valuesVisible}
-              style={styles.transactionValue}
-              containerStyle={styles.financialValueAlignment}
-              maskIconSize={6}
-            />
+            {transactionsLoaded ? (
+              <AnimatedFinancialValue
+                value={`+${formatCurrency(month.income)}`}
+                visible={valuesVisible}
+                style={styles.transactionValue}
+                containerStyle={styles.financialValueAlignment}
+                maskIconSize={6}
+              />
+            ) : (
+              <Text style={styles.transactionValue}>—</Text>
+            )}
             <Text style={{color: colors.gray[500], fontSize: 14, fontFamily: fonts.bold}}>•</Text>
-            <AnimatedFinancialValue
-              value="-R$ 1.480,00"
-              visible={valuesVisible}
-              style={styles.expenseValue}
-              containerStyle={styles.financialValueAlignment}
-              maskIconSize={6}
-            />
+            {transactionsLoaded ? (
+              <AnimatedFinancialValue
+                value={`-${formatCurrency(month.expense)}`}
+                visible={valuesVisible}
+                style={styles.expenseValue}
+                containerStyle={styles.financialValueAlignment}
+                maskIconSize={6}
+              />
+            ) : (
+              <Text style={styles.expenseValue}>—</Text>
+            )}
           </View>
         </View>
         <TouchableOpacity
