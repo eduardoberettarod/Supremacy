@@ -15,7 +15,7 @@ type Props<T extends string> = {
 
 type Anchor = { x: number; y: number; width: number; height: number };
 
-const HEIGHT = 36;
+const HEIGHT = 48;
 
 // Ordenação: menu suspenso à esquerda e, na mesma linha à direita, a seta que inverte o sentido.
 export default function SortDropdown<T extends string>({ options, value, onChange, descending, onToggleDirection }: Props<T>) {
