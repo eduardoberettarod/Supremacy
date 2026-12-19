@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import ExpenseIcon from '@/components/Recurring/ExpenseIcon';
@@ -18,8 +18,33 @@ type Props = {
   categoryById: ReadonlyMap<string, FinancialCategory>;
 };
 
-const MAX_LOGOS = 6;
-const LOGO_SIZE = 24;
+/*
+ * Logos em "bolhas": tamanhos e posições variados, como num empacotamento de círculos.
+ * Cada posição é (centro x, centro y, raio) em fração da largura da área; a área é quadrada.
+ * Valores conferidos para as bolhas não se tocarem. Com poucas despesas há arranjos próprios,
+ * para o grupo ficar equilibrado em vez de encostado num canto.
+ */
+type Slot = readonly [x: number, y: number, r: number];
+
+const PACK: readonly Slot[] = [
+  [0.26, 0.27, 0.18],
+  [0.72, 0.22, 0.14],
+  [0.62, 0.58, 0.135],
+  [0.25, 0.65, 0.14],
+  [0.50, 0.90, 0.15],
+  [0.84, 0.8, 0.1],
+];
+
+const FEW: Record<number, readonly Slot[]> = {
+  1: [[0.5, 0.5, 0.3]],
+  2: [[0.3, 0.34, 0.22], [0.68, 0.64, 0.17]],
+  3: [[0.3, 0.3, 0.2], [0.72, 0.34, 0.15], [0.46, 0.72, 0.17]],
+};
+
+// Máximo de bolhas; passando disso a última vira "+N".
+const MAX_BUBBLES = PACK.length;
+
+const slotsFor = (count: number): readonly Slot[] => FEW[count] ?? PACK.slice(0, Math.min(count, MAX_BUBBLES));
 
 function Label({ icon, text }: { icon: IconName; text: string }) {
   return (
@@ -32,8 +57,12 @@ function Label({ icon, text }: { icon: IconName; text: string }) {
 
 // Resumo no topo: card largo (total mensal + quanto falta pagar) e card estreito (quantidade de ativas).
 export default function SummaryCards({ monthlyTotal, pending, active, categoryById }: Props) {
-  const overflow = active.length > MAX_LOGOS;
-  const shown = overflow ? active.slice(0, MAX_LOGOS - 1) : active;
+  const [width, setWidth] = useState(0);
+  const onLayout = (event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width));
+
+  const overflow = active.length > MAX_BUBBLES;
+  const shown = overflow ? active.slice(0, MAX_BUBBLES - 1) : active;
+  const slots = slotsFor(active.length);
 
   return (
     <View style={styles.row}>
@@ -52,23 +81,26 @@ export default function SummaryCards({ monthlyTotal, pending, active, categoryBy
       </View>
 
       <View style={[styles.card, styles.narrow]}>
-        {/* Logos das despesas ativas: preenche o card e dá uma noção visual do que está rodando. */}
-        <View style={styles.logos}>
-          {shown.map((expense) => (
-            <ExpenseIcon
-              key={expense.id}
-              uri={expense.imageUri}
-              category={categoryById.get(expense.categoryId)}
-              size={LOGO_SIZE}
-              round
-            />
-          ))}
-          {overflow && (
-            <View style={styles.more}>
-              <Text style={styles.moreText}>+{active.length - shown.length}</Text>
+        {/* Logos das despesas ativas em bolhas de tamanhos variados. */}
+        <View style={[styles.bubbles, { height: width }]} onLayout={onLayout}>
+          {width > 0 && active.length === 0 && (
+            <View style={styles.emptyBubbles}>
+              <MaterialCommunityIcons name="repeat-off" size={28} color={colors.gray[700]} />
             </View>
           )}
-          {active.length === 0 && <MaterialCommunityIcons name="repeat-off" size={LOGO_SIZE} color={colors.gray[700]} />}
+          {width > 0 &&
+            shown.map((expense, index) => {
+              const [x, y, r] = slots[index];
+              const size = Math.round(r * 2 * width);
+              return (
+                <View key={expense.id} style={[styles.bubble, { left: x * width - size / 2, top: y * width - size / 2 }]}>
+                  <ExpenseIcon uri={expense.imageUri} category={categoryById.get(expense.categoryId)} size={size} round />
+                </View>
+              );
+            })}
+          {width > 0 && overflow && (
+            <MoreBubble slot={slots[MAX_BUBBLES - 1]} width={width} count={active.length - shown.length} />
+          )}
         </View>
 
         <View style={styles.countBlock}>
@@ -82,6 +114,16 @@ export default function SummaryCards({ monthlyTotal, pending, active, categoryBy
   );
 }
 
+function MoreBubble({ slot, width, count }: { slot: Slot; width: number; count: number }) {
+  const [x, y, r] = slot;
+  const size = Math.round(r * 2 * width);
+  return (
+    <View style={[styles.bubble, styles.more, { width: size, height: size, borderRadius: size / 2, left: x * width - size / 2, top: y * width - size / 2 }]}>
+      <Text style={[styles.moreText, { fontSize: Math.max(9, Math.round(size * 0.4)) }]}>+{count}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   card: {
@@ -91,8 +133,8 @@ const styles = StyleSheet.create({
     borderColor: colors.surface.border,
     backgroundColor: colors.surface.card,
   },
-  wide: { flex: 1.8, gap: 14 },
-  narrow: { flex: 1, justifyContent: 'space-between', gap: 14 },
+  wide: { flex: 1.6, gap: 14, justifyContent: 'space-between' },
+  narrow: { flex: 1, justifyContent: 'space-between', gap: 12 },
   block: { gap: 6 },
   label: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   labelText: { flexShrink: 1, color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12 },
@@ -102,14 +144,9 @@ const styles = StyleSheet.create({
   count: { color: colors.white, fontFamily: fonts.semibold, fontSize: 36, lineHeight: 40 },
   countLabel: { flexShrink: 1, color: colors.gray[400], fontFamily: fonts.regular, fontSize: 12 },
   countBlock: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  logos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', justifyContent: 'center' },
-  more: {
-    width: LOGO_SIZE,
-    height: LOGO_SIZE,
-    borderRadius: LOGO_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface.raised,
-  },
-  moreText: { color: colors.gray[400], fontFamily: fonts.regular, fontSize: 9 },
+  bubbles: { width: '100%' },
+  bubble: { position: 'absolute' },
+  emptyBubbles: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  more: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface.raised },
+  moreText: { color: colors.gray[400], fontFamily: fonts.semibold },
 });
