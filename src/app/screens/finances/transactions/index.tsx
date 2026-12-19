@@ -17,7 +17,7 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatCurrency } from '@/utils/currency';
 import { errorMessage } from '@/utils/errors';
-import { dayHeading, groupByDay, monthSummary, todayLocal } from '@/utils/transactionsDisplay';
+import { dayHeading, groupByDay, monthSummary, todayLocal, totalBalance } from '@/utils/transactionsDisplay';
 
 type Filter = 'all' | 'income' | 'expense';
 
@@ -42,6 +42,8 @@ export default function TransactionsScreen() {
   const categoryById = useMemo(() => new Map(categories.map((category) => [category.id, category])), [categories]);
   const imageByExpense = useMemo(() => new Map(expenses.map((expense) => [expense.id, expense.imageUri])), [expenses]);
   const summary = useMemo(() => monthSummary(transactions, todayKey), [transactions, todayKey]);
+  // Saldo: acumulado de sempre. Receitas e despesas: só o mês atual.
+  const balance = useMemo(() => totalBalance(transactions), [transactions]);
   const groups = useMemo(
     () => groupByDay(transactions.filter((item) => filter === 'all' || item.type === filter)),
     [transactions, filter],
@@ -97,10 +99,10 @@ export default function TransactionsScreen() {
             <View style={styles.summary}>
               <View style={styles.label}>
                 <MaterialCommunityIcons name="swap-vertical" size={15} color={colors.finances.light} />
-                <Text style={styles.labelText}>Saldo de {monthName}</Text>
+                <Text style={styles.labelText}>Saldo total</Text>
               </View>
               <Text style={styles.balance} numberOfLines={1} adjustsFontSizeToFit>
-                {summary.balance < 0 ? '-' : ''}{formatCurrency(Math.abs(summary.balance))}
+                {balance < 0 ? '-' : ''}{formatCurrency(Math.abs(balance))}
               </Text>
 
               <View style={styles.separator} />
@@ -109,14 +111,14 @@ export default function TransactionsScreen() {
                 <View style={styles.half}>
                   <View style={styles.label}>
                     <MaterialCommunityIcons name="arrow-down-left" size={15} color={colors.finances.light} />
-                    <Text style={styles.labelText}>Receitas</Text>
+                    <Text style={styles.labelText}>Receitas de {monthName}</Text>
                   </View>
                   <Text style={styles.income} numberOfLines={1} adjustsFontSizeToFit>{formatCurrency(summary.income)}</Text>
                 </View>
                 <View style={styles.half}>
                   <View style={styles.label}>
                     <MaterialCommunityIcons name="arrow-up-right" size={15} color={colors.gray[400]} />
-                    <Text style={styles.labelText}>Despesas</Text>
+                    <Text style={styles.labelText}>Despesas de {monthName}</Text>
                   </View>
                   <Text style={styles.expense} numberOfLines={1} adjustsFontSizeToFit>{formatCurrency(summary.expense)}</Text>
                 </View>

@@ -25,6 +25,16 @@ export function monthSummary(transactions: readonly Transaction[], todayKey: str
   return { income: income / 100, expense: expense / 100, balance: (income - expense) / 100, incomeCount, expenseCount };
 }
 
+// Saldo acumulado de todas as movimentações, em centavos para evitar erro de ponto flutuante.
+export function totalBalance(transactions: readonly Transaction[]): number {
+  let balance = 0;
+  for (const item of transactions) {
+    const cents = Math.round(item.amount * 100);
+    balance += item.type === 'income' ? cents : -cents;
+  }
+  return balance / 100;
+}
+
 // "Hoje", "Ontem" ou "20/12/2026".
 export function dayHeading(dateKey: string, todayKey: string): string {
   if (dateKey === todayKey) return 'Hoje';
