@@ -63,3 +63,16 @@ export function recurringSummary(
   const active = expenses.filter((expense) => recurrenceStatus(expense) === 'active');
   return { total: active.length, pending: active.filter((expense) => expense.nextDueDate <= monthEnd).length };
 }
+
+/*
+ * Quanto falta pagar neste mês: soma das despesas ativas cujo próximo vencimento ainda não pago
+ * cai até o fim do mês atual (inclui atrasadas). Mesma regra do `pending` de recurringSummary.
+ * Em centavos para não acumular erro de ponto flutuante.
+ */
+export function pendingThisMonth(expenses: readonly RecurringExpense[], todayKey: string): number {
+  const monthEnd = monthEndKey(todayKey);
+  const cents = expenses
+    .filter((expense) => recurrenceStatus(expense) === 'active' && expense.nextDueDate <= monthEnd)
+    .reduce((sum, expense) => sum + Math.round(expense.amount * 100), 0);
+  return cents / 100;
+}

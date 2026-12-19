@@ -8,6 +8,7 @@ import ChipTabs from '@/components/Recurring/ChipTabs';
 import DueCard from '@/components/Recurring/DueCard';
 import ExpenseCard, { ExpenseList } from '@/components/Recurring/ExpenseCard';
 import SortDropdown from '@/components/Recurring/SortDropdown';
+import SummaryCards from '@/components/Recurring/SummaryCards';
 import Scroll from '@/components/Scroll';
 import { StateView } from '@/components/Wishlist/ui';
 import { useCategories } from '@/hooks/useCategories';
@@ -15,11 +16,10 @@ import { useRecurringExpenses } from '@/hooks/useRecurringExpenses';
 import type { RecurringExpense } from '@/services/recurringExpensesService';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
-import { formatCurrency } from '@/utils/currency';
 import { localDateKey } from '@/utils/localDate';
 import { DUE_SOON_DAYS, monthlyEquivalent, recurrenceStatus } from '@/utils/recurrence';
 import type { RecurrenceStatus } from '@/utils/recurrence';
-import { expenseSituation, nextDueText, upcomingExpenses } from '@/utils/recurringDisplay';
+import { expenseSituation, nextDueText, pendingThisMonth, upcomingExpenses } from '@/utils/recurringDisplay';
 
 type Filter = 'all' | 'active' | 'paused';
 type Sort = 'due' | 'name' | 'amount';
@@ -80,16 +80,6 @@ export default function RecurringScreen() {
       <FinanceScreenHeader
         title="Despesas recorrentes"
         subtitle="Contas que se repetem e seus vencimentos"
-        right={
-          <Pressable
-            onPress={add}
-            accessibilityRole="button"
-            accessibilityLabel="Adicionar despesa recorrente"
-            style={({ pressed }) => [styles.add, pressed && styles.pressed]}
-          >
-            <MaterialCommunityIcons name="plus" size={26} color={colors.black} />
-          </Pressable>
-        }
       />
 
       {!loaded ? (
@@ -106,12 +96,22 @@ export default function RecurringScreen() {
             />
           ) : (
             <>
-              <View style={styles.summary}>
-                <Text style={styles.summaryLabel}>Total mensal equivalente</Text>
-                <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>{formatCurrency(monthlyTotal)}</Text>
-                <Text style={styles.summaryNote}>
-                  {active.length} {active.length === 1 ? 'despesa ativa' : 'despesas ativas'}
-                </Text>
+              <View style={styles.top}>
+                <SummaryCards
+                  monthlyTotal={monthlyTotal}
+                  pending={pendingThisMonth(expenses, todayKey)}
+                  active={active}
+                  categoryById={categoryById}
+                />
+
+                <Pressable
+                  onPress={add}
+                  accessibilityRole="button"
+                  accessibilityLabel="Adicionar despesa recorrente"
+                  style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+                >
+                  <MaterialCommunityIcons name="plus" size={26} color={colors.black} />
+                </Pressable>
               </View>
 
               <View style={styles.group}>
@@ -176,26 +176,15 @@ export default function RecurringScreen() {
 
 const styles = StyleSheet.create({
   add: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.finances.light,
   },
   pressed: { opacity: 0.7 },
   content: { gap: 24, marginTop: 24 },
-  summary: {
-    gap: 8,
-    padding: 18,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    backgroundColor: colors.surface.card,
-  },
-  summaryLabel: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13 },
-  total: { color: colors.white, fontFamily: fonts.bold, fontSize: 32 },
-  summaryNote: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 12 },
+  top: { gap: 10 },
   group: { gap: 12 },
   section: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   empty: { color: colors.gray[500], fontFamily: fonts.regular, fontSize: 13 },
