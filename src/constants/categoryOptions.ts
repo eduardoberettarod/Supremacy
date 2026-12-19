@@ -25,6 +25,8 @@ export const CATEGORY_ICONS = [
   { key: 'invest', label: 'Invest.', glyph: 'chart-line' },
   { key: 'gift', label: 'Presente', glyph: 'gift-outline' },
   { key: 'pets', label: 'Pets', glyph: 'paw-outline' },
+  { key: 'phone', label: 'Celular', glyph: 'cellphone' },
+  { key: 'transfer', label: 'Transferência', glyph: 'swap-horizontal' },
   { key: 'other', label: 'Outros', glyph: 'dots-horizontal-circle-outline' },
 ] as const satisfies readonly { key: string; label: string; glyph: IconGlyph }[];
 
@@ -98,6 +100,11 @@ export const ADDITIONAL_DEFAULT_CATEGORIES: readonly { name: string; iconKey: Ca
   { name: 'Encontros', iconKey: 'dating', color: COLOR.pink },
 ];
 
+export const PHONE_TRANSFER_DEFAULT_CATEGORIES: readonly { name: string; iconKey: CategoryIconKey; color: string }[] = [
+  { name: 'Celular', iconKey: 'phone', color: COLOR.violet },
+  { name: 'Transferência', iconKey: 'transfer', color: COLOR.slate },
+];
+
 export const DEFAULT_INCOME_CATEGORIES: readonly { name: string; iconKey: CategoryIconKey; color: string }[] = [
   { name: 'Salário', iconKey: 'salary', color: COLOR.emerald },
   { name: 'Freelance', iconKey: 'work', color: COLOR.blue },
@@ -117,6 +124,6 @@ export const nameKey = (name: string) =>
   normalizeName(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export const defaultIconKeyForName = (name: string): CategoryIconKey | undefined =>
-  [...DEFAULT_CATEGORIES, ...ADDITIONAL_DEFAULT_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES].find(
+  [...DEFAULT_CATEGORIES, ...ADDITIONAL_DEFAULT_CATEGORIES, ...PHONE_TRANSFER_DEFAULT_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES].find(
     (d) => nameKey(d.name) === nameKey(name),
   )?.iconKey;

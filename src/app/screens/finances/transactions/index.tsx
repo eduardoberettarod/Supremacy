@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -7,6 +7,7 @@ import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ChipTabs from '@/components/Recurring/ChipTabs';
 import Scroll from '@/components/Scroll';
 import TransactionRow, { TransactionList } from '@/components/Transactions/TransactionRow';
+import OptionsMenu from '@/components/Wishlist/OptionsMenu';
 import { StateView } from '@/components/Wishlist/ui';
 import { useCategories } from '@/hooks/useCategories';
 import { useRecurringExpenses } from '@/hooks/useRecurringExpenses';
@@ -15,6 +16,7 @@ import type { Transaction } from '@/services/transactionsService';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { formatCurrency } from '@/utils/currency';
+import { errorMessage } from '@/utils/errors';
 import { dayHeading, groupByDay, monthSummary, todayLocal } from '@/utils/transactionsDisplay';
 
 type Filter = 'all' | 'income' | 'expense';
@@ -29,7 +31,8 @@ const MONTH = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
 
 export default function TransactionsScreen() {
   const router = useRouter();
-  const { transactions, loaded, loading, error, reload } = useTransactions();
+  const { transactions, loaded, loading, error, reload, removeAll } = useTransactions();
+  const [clearing, setClearing] = useState(false);
   const { categories } = useCategories();
   // Os logos das despesas recorrentes vivem no aparelho; a saída gerada por elas reaproveita o mesmo.
   const { expenses } = useRecurringExpenses();
@@ -49,9 +52,40 @@ export default function TransactionsScreen() {
     router.push({ pathname: '/screens/finances/transactions/[id]', params: { id: item.id } });
   const monthName = MONTH.format(new Date());
 
+  const confirmClear = () =>
+    Alert.alert(
+      'Zerar todas as movimentações?',
+      'Todas as receitas e despesas serão apagadas, inclusive as geradas por pagamentos recorrentes e compras da lista de desejos. Categorias e despesas recorrentes continuam. Esta ação não pode ser desfeita.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Zerar tudo',
+          style: 'destructive',
+          onPress: async () => {
+            setClearing(true);
+            try {
+              await removeAll();
+            } catch (e) {
+              Alert.alert('Não foi possível concluir', errorMessage(e));
+            } finally {
+              setClearing(false);
+            }
+          },
+        },
+      ],
+    );
+
   return (
     <Scroll moduleGradient="finances">
-      <FinanceScreenHeader title="Movimentações" subtitle="Receitas e despesas do seu dinheiro" />
+      <FinanceScreenHeader
+        title="Movimentações"
+        subtitle="Receitas e despesas do seu dinheiro"
+        right={
+          transactions.length > 0 ? (
+            <OptionsMenu disabled={clearing} options={[{ label: 'Zerar movimentações', danger: true, onPress: confirmClear }]} />
+          ) : undefined
+        }
+      />
 
       {!loaded ? (
         <StateView loading={loading} message={error ?? undefined} action="Tentar novamente" onAction={reload} />
@@ -153,8 +187,8 @@ const styles = StyleSheet.create({
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.surface.borderStrong },
   split: { flexDirection: 'row', gap: 16 },
   half: { flex: 1, gap: 6 },
-  income: { color: colors.finances.light, fontFamily: fonts.semibold, fontSize: 17 },
-  expense: { color: colors.white, fontFamily: fonts.semibold, fontSize: 17 },
+  income: { color: colors.dolar, fontFamily: fonts.semibold, fontSize: 17 },
+  expense: { color: colors.red[700], fontFamily: fonts.semibold, fontSize: 17 },
   add: {
     height: 52,
     borderRadius: 26,

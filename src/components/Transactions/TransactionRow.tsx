@@ -18,7 +18,7 @@ const ROW_GAP = 14;
 // Recuo do divisor: começa no texto, não no ícone (igual às despesas recorrentes).
 export const DIVIDER_INSET = ROW_PADDING + ICON_SIZE + ROW_GAP;
 
-export const typeColor = (type: Transaction['type']) => (type === 'income' ? colors.finances.light : colors.white);
+export const typeColor = (type: Transaction['type']) => (type === 'income' ? colors.dolar : colors.red[700]);
 
 export const originLabel = (origin: Transaction['origin']) =>
   origin === 'recurring' ? 'Despesa recorrente' : origin === 'wishlist' ? 'Lista de desejos' : 'Manual';

@@ -62,6 +62,11 @@ export function useTransactions() {
     [userId, requireUser],
   );
 
+  const removeAll = useCallback(async () => {
+    await service.deleteAllTransactions(requireUser());
+    resource.mutate(userId, () => []);
+  }, [userId, requireUser]);
+
   const reload = useCallback(() => resource.load(userId, true), [userId]);
 
   return {
@@ -72,6 +77,7 @@ export function useTransactions() {
     create,
     update,
     remove,
+    removeAll,
     reload,
   };
 }

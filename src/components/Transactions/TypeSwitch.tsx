@@ -7,8 +7,8 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
 const OPTIONS: readonly { key: TransactionType; label: string; icon: 'arrow-down-left' | 'arrow-up-right' }[] = [
-  { key: 'income', label: 'Receita', icon: 'arrow-down-left' },
   { key: 'expense', label: 'Despesa', icon: 'arrow-up-right' },
+  { key: 'income', label: 'Receita', icon: 'arrow-down-left' },
 ];
 
 // Escolha entre receita e despesa: dois segmentos no mesmo bloco, no estilo dos chips do módulo.

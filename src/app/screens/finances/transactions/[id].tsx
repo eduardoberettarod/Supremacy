@@ -56,29 +56,35 @@ export default function TransactionDetailScreen() {
   const manual = transaction.origin === 'manual';
 
   const confirmDelete = () =>
-    Alert.alert(`Excluir "${transaction.description}"?`, 'Esta ação não pode ser desfeita.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: async () => {
-          setBusy(true);
-          try {
-            await remove(transaction.id);
-            router.back();
-          } catch (e) {
-            Alert.alert('Não foi possível concluir', errorMessage(e));
-            setBusy(false);
-          }
+    Alert.alert(
+      `Excluir "${transaction.description}"?`,
+      manual
+        ? 'Esta ação não pode ser desfeita.'
+        : 'Esta movimentação foi gerada automaticamente. Ela será removida do histórico, sem alterar a origem. Esta ação não pode ser desfeita.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            setBusy(true);
+            try {
+              await remove(transaction.id);
+              router.back();
+            } catch (e) {
+              Alert.alert('Não foi possível concluir', errorMessage(e));
+              setBusy(false);
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
 
   const edit = () => router.push({ pathname: '/screens/finances/transactions/form', params: { id: transaction.id } });
 
-  // Saídas geradas por pagamentos recorrentes ou compras da Wishlist ficam ligadas à origem: só leitura.
+  // Saídas geradas por pagamentos recorrentes ou compras da Wishlist não são editáveis, mas podem ser excluídas.
   const options: MenuOption[] = [
-    { label: 'Editar', onPress: edit },
+    ...(manual ? [{ label: 'Editar', onPress: edit }] : []),
     { label: 'Excluir', danger: true, onPress: confirmDelete },
   ];
 
@@ -86,7 +92,7 @@ export default function TransactionDetailScreen() {
     <Scroll moduleGradient="finances">
       <FinanceScreenHeader
         title={transaction.description}
-        right={manual ? <OptionsMenu disabled={busy} options={options} /> : undefined}
+        right={<OptionsMenu disabled={busy} options={options} />}
       />
 
       <View style={styles.content}>
@@ -95,17 +101,16 @@ export default function TransactionDetailScreen() {
             transaction={transaction}
             category={category}
             recurringImageUri={recurring?.imageUri ?? null}
-            size={64}
+            size={72}
           />
-          <View style={styles.heroText}>
-            <Text style={[styles.amount, { color: typeColor(transaction.type) }]} numberOfLines={1} adjustsFontSizeToFit>
-              {signedAmount(transaction.type)}{formatCurrency(transaction.amount)}
-            </Text>
-            <Text style={styles.type}>{transaction.type === 'income' ? 'Receita' : 'Despesa'}</Text>
-          </View>
+          <Text style={[styles.amount, { color: typeColor(transaction.type) }]} numberOfLines={1} adjustsFontSizeToFit>
+            {signedAmount(transaction.type)}{formatCurrency(transaction.amount)}
+          </Text>
+          <Text style={styles.type}>{transaction.type === 'income' ? 'Receita' : 'Despesa'}</Text>
         </View>
 
         <View style={styles.grid}>
+          <Stat label="Tipo" value={transaction.type === 'income' ? 'Receita' : 'Despesa'} />
           <Stat label="Data" value={dateLabel(transaction.date)} />
           <Stat label="Categoria" value={category?.name ?? '—'} />
           <Stat label="Origem" value={originLabel(transaction.origin)} />
@@ -137,9 +142,8 @@ export default function TransactionDetailScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: 20, marginTop: 20 },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  heroText: { flex: 1, gap: 4 },
-  amount: { fontFamily: fonts.bold, fontSize: 32 },
+  hero: { alignItems: 'center', gap: 12, paddingVertical: 8 },
+  amount: { alignSelf: 'stretch', textAlign: 'center', fontFamily: fonts.bold, fontSize: 36 },
   type: { color: colors.gray[400], fontFamily: fonts.medium, fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   stat: { width: '50%', gap: 4, paddingVertical: 14, paddingRight: 8, borderTopWidth: 1, borderTopColor: colors.surface.border },

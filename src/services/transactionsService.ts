@@ -218,14 +218,41 @@ export async function updateTransaction(
   return toTransaction(data as unknown as Row, links);
 }
 
+/*
+ * Libera os vínculos que impedem a exclusão (chave estrangeira):
+ *  - pagamento recorrente: a ocorrência deixa de apontar para a movimentação e passa a 'skipped'
+ *    (se continuasse 'paid' sem vínculo, a sincronização recriaria a movimentação);
+ *  - compra da lista de desejos: o desejo continua comprado, só perde o vínculo com a saída.
+ */
+async function unlinkTransactions(userId: string, ids: readonly string[] | null) {
+  const occurrences = supabase
+    .from('recurring_expense_occurrences')
+    .update({ transaction_id: null, status: 'skipped' })
+    .eq('user_id', userId);
+  const wishes = supabase.from('wishlist_items').update({ purchase_transaction_id: null }).eq('user_id', userId);
+  const [occ, wish] = await Promise.all([
+    ids ? occurrences.in('transaction_id', ids) : occurrences.not('transaction_id', 'is', null),
+    ids ? wishes.in('purchase_transaction_id', ids) : wishes.not('purchase_transaction_id', 'is', null),
+  ]);
+  if (occ.error) throw failure(occ.error, 'desvincular o pagamento recorrente');
+  if (wish.error) throw failure(wish.error, 'desvincular o item da lista de desejos');
+}
+
 export async function deleteTransaction(userId: string, id: string): Promise<void> {
+  await unlinkTransactions(userId, [id]);
   const { error } = await supabase.from('financial_transactions').delete().eq('id', id).eq('user_id', userId);
-  if (error) {
-    if (error.code === '23503') {
-      throw new Error('Esta movimentação está ligada a outro registro (pagamento recorrente ou desejo) e não pode ser excluída.');
-    }
-    throw failure(error, 'excluir a movimentação');
-  }
+  if (error) throw failure(error, 'excluir a movimentação');
+}
+
+// Apaga todas as receitas e despesas do usuário. Não mexe em categorias, contas nem despesas recorrentes.
+export async function deleteAllTransactions(userId: string): Promise<void> {
+  await unlinkTransactions(userId, null);
+  const { error } = await supabase
+    .from('financial_transactions')
+    .delete()
+    .eq('user_id', userId)
+    .in('transaction_type', ['income', 'expense']);
+  if (error) throw failure(error, 'zerar as movimentações');
 }
 
 export const todayKey = () => localDateKey(new Date());

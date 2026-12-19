@@ -4,6 +4,7 @@ import {
   ADDITIONAL_DEFAULT_CATEGORIES,
   DEFAULT_CATEGORIES,
   DEFAULT_INCOME_CATEGORIES,
+  PHONE_TRANSFER_DEFAULT_CATEGORIES,
   DEFAULT_COLOR,
   defaultIconKeyForName,
   isIconKey,
@@ -62,6 +63,7 @@ type IconMap = Record<string, CategoryIconKey>;
 const iconsStorageKey = (userId: string) => `@supremacy/finance/category-icons:${userId}`;
 const seededStorageKey = (userId: string) => `@supremacy/finance/default-categories-seeded:${userId}`;
 const seededAdditionalStorageKey = (userId: string) => `@supremacy/finance/additional-default-categories-seeded:${userId}`;
+const seededPhoneTransferStorageKey = (userId: string) => `@supremacy/finance/phone-transfer-categories-seeded:${userId}`;
 const seededIncomeStorageKey = (userId: string) => `@supremacy/finance/default-income-categories-seeded:${userId}`;
 
 async function readIcons(userId: string): Promise<IconMap> {
@@ -211,6 +213,14 @@ export async function fetchCategories(userId: string): Promise<FinancialCategory
     seededAdditionalStorageKey(userId),
     'criar as novas categorias padrão',
   );
+  const seededPhoneTransfer = await seedCategoriesOnce(
+    userId,
+    rows,
+    'expense',
+    PHONE_TRANSFER_DEFAULT_CATEGORIES,
+    seededPhoneTransferStorageKey(userId),
+    'criar as categorias Celular e Transferência',
+  );
   const seededIncome = await seedCategoriesOnce(
     userId,
     rows,
@@ -219,7 +229,7 @@ export async function fetchCategories(userId: string): Promise<FinancialCategory
     seededIncomeStorageKey(userId),
     'criar as categorias padrão de receita',
   );
-  if (seededExpenses || seededAdditionalExpenses || seededIncome) rows = await fetchRows(userId);
+  if (seededExpenses || seededAdditionalExpenses || seededPhoneTransfer || seededIncome) rows = await fetchRows(userId);
 
   const icons = await readIcons(userId);
   return rows.map((row) => toCategory(row, icons));
