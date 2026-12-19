@@ -44,6 +44,8 @@ const COMPARATORS: Record<Sort, (a: RecurringExpense, b: RecurringExpense) => nu
   due: (a, b) => a.nextDueDate.localeCompare(b.nextDueDate),
 };
 
+const STATUS_RANK: Record<RecurrenceStatus, number> = { active: 0, paused: 1, ended: 2 };
+
 export default function RecurringScreen() {
   const router = useRouter();
   const { expenses, payments, loaded, loading, error, reload } = useRecurringExpenses();
@@ -63,9 +65,10 @@ export default function RecurringScreen() {
   // Somente de hoje até os próximos DUE_SOON_DAYS dias. Atrasadas ficam fora do carrossel.
   const upcoming = upcomingExpenses(expenses, todayKey);
 
+  // Ativas primeiro; pausadas e encerradas sempre no fim, mantendo a ordenação escolhida dentro de cada grupo.
   const visible = expenses
     .filter((expense) => filter === 'all' || recurrenceStatus(expense) === filter)
-    .sort(COMPARATORS[sort]);
+    .sort((a, b) => STATUS_RANK[recurrenceStatus(a)] - STATUS_RANK[recurrenceStatus(b)] || COMPARATORS[sort](a, b));
 
   const add = () => router.push('/screens/finances/recurring/form');
   const open = (expense: RecurringExpense) =>

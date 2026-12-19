@@ -1,7 +1,7 @@
 import { Pressable, View, Text } from "react-native";
 import { router } from "expo-router";
 import { colors } from "@/theme/colors";
-import { BlurView } from "expo-blur";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import Scroll from "@/components/Scroll";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
@@ -17,6 +17,7 @@ import { formatClock } from "@/utils/sleep";
 import LargeCard from "@/components/LargeCard";
 import { Entypo } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import GlassCard from "@/components/GlassCard";
 
 const HEADER_GRADIENT = require("@/assets/image/gradient-health.png");
 const HEADER_GRADIENT_RATIO = 1028 / 385;
@@ -88,19 +89,16 @@ export default function HealthScreen() {
               contentFit="cover"
             />
             <View style={styles.bannerContent}>
-              <View>
-                <Text style={styles.bannerTitle}>Sua saúde em foco</Text>
-                <Text style={styles.bannerSubtitle}>
-                  Acompanhe seus indicadores
-                </Text>
-              </View>
-
-              <BlurView intensity={45} tint="dark" style={styles.bannerCard}>
-                <Text style={styles.bannerCardText}>
-                  Confira seus dados de composição corporal
-                </Text>
+              <GlassCard style={styles.bannerCard} contentStyle={styles.bannerCardContent}>
+                <View style={styles.bannerCopy}>
+                  <Text style={styles.bannerTitle}>Sua saúde em foco</Text>
+                  <Text style={styles.bannerSubtitle}>
+                    Acompanhe seus indicadores
+                  </Text>
+                </View>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Ver dados de saúde"
                   onPress={openBody}
                   style={({ pressed }) => [
                     styles.bannerButton,
@@ -108,8 +106,11 @@ export default function HealthScreen() {
                   ]}
                 >
                   <Text style={styles.bannerButtonText}>Ver dados</Text>
+                  <View style={styles.bannerButtonIcon}>
+                    <MaterialCommunityIcons name="arrow-right" size={18} color={colors.white} />
+                  </View>
                 </Pressable>
-              </BlurView>
+              </GlassCard>
             </View>
           </View>
         </View>

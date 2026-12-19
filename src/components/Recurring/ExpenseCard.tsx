@@ -51,7 +51,7 @@ export default function ExpenseCard({ expense, category, due, situation, onPress
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${expense.name}, ${formatCurrency(expense.amount)}, ${FREQUENCY_LABELS[expense.frequency]}, ${subtitle}`}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, !running && styles.inactive, pressed && styles.pressed]}
     >
       <ExpenseIcon uri={expense.imageUri} category={category} size={ICON_SIZE} round />
       <View style={styles.body}>
@@ -101,6 +101,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: ROW_PADDING,
   },
   pressed: { backgroundColor: colors.surface.raised },
+  // Pausada ou encerrada: conteúdo esmaecido para indicar que não gera mais vencimentos.
+  inactive: { opacity: 0.45 },
   body: { flex: 1, gap: 3 },
   name: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   subtitle: { fontFamily: fonts.regular, fontSize: 13 },

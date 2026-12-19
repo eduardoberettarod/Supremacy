@@ -166,7 +166,9 @@ export async function updateRecurringExpense(
 export type StatusAction = 'pause' | 'resume' | 'end';
 
 /*
- * Pausar: is_active = false, sem término. Encerrar: is_active = false + end_date = hoje.
+ * Pausar: is_active = false, sem término. Encerrar: is_active = false + end_date = hoje
+ * (nunca antes de start_date: o banco recusa um término anterior ao início, o que acontece
+ * quando a despesa foi cadastrada com o primeiro vencimento no futuro).
  * Retomar: reativa, limpa o término e pula para a próxima ocorrência de hoje em diante
  * (vencimentos perdidos durante a pausa não viram dívida atrasada).
  */
@@ -180,7 +182,7 @@ export async function changeRecurringStatus(
     action === 'pause'
       ? { is_active: false }
       : action === 'end'
-        ? { is_active: false, end_date: today }
+        ? { is_active: false, end_date: today < current.startDate ? current.startDate : today }
         : {
             is_active: true,
             end_date: null,
