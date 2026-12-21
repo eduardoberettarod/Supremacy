@@ -219,9 +219,9 @@ export const colors = {
   },
 
   diary: {
-    light: "#FECDD3",
-    medium: "#F43F5E",
-    dark: "#9F1239",
+    light: "#FBCFE8",
+    medium: "#EC4899",
+    dark: "#9D174D",
   },
 
   productivity: {
