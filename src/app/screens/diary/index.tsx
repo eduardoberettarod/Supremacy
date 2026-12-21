@@ -22,7 +22,6 @@ export default function DiaryScreen() {
   return (
     <Scroll moduleGradient="diary">
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">Diário</Text>
         <Text style={styles.date}>{today.charAt(0).toUpperCase() + today.slice(1)}</Text>
         <Text style={styles.phrase}>O que você vive hoje vira memória aqui.</Text>
       </View>
@@ -38,34 +37,32 @@ export default function DiaryScreen() {
             {collection.error} Toque para tentar de novo.
           </Text>
         )}
-        <View style={styles.row}>
-          <CollectionCard
-            title="Filmes, séries e animes"
-            icon="movie-open-outline"
-            preview={collection.data?.media}
-            failed={!!collection.error}
-            onPress={openMedia}
-          />
-          <CollectionCard
-            title="Games"
-            icon="gamepad-variant-outline"
-            preview={collection.data?.games}
-            failed={!!collection.error}
-            onPress={openGames}
-          />
-        </View>
+        <CollectionCard
+          title="Filmes, séries e animes"
+          icon="movie-open-outline"
+          image={require("@/assets/image/movie.png")}
+          preview={collection.data?.media}
+          failed={!!collection.error}
+          onPress={openMedia}
+        />
+        <CollectionCard
+          title="Games"
+          icon="gamepad-variant-outline"
+          image={require("@/assets/image/games.png")}
+          preview={collection.data?.games}
+          failed={!!collection.error}
+          onPress={openGames}
+        />
       </View>
     </Scroll>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { marginTop: 90, marginBottom: 20 },
-  title: { fontFamily: fonts.semibold, fontSize: 32, color: colors.white },
+  header: { marginTop: 70, marginBottom: 20 },
   date: { fontFamily: fonts.medium, fontSize: 14, color: colors.diary.light },
   phrase: { marginTop: 4, fontFamily: fonts.regular, fontSize: 13, color: colors.gray[400] },
   content: { gap: 10 },
   section: { marginTop: 10, fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
   error: { fontFamily: fonts.regular, fontSize: 13, color: colors.red[400] },
-  row: { flexDirection: "row", gap: 10 },
 });
