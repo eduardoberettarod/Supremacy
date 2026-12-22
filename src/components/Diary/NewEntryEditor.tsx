@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { usePreventRemove } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useNavigation, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
+import { dialog } from '@/components/Dialog';
 import BackButton from '@/components/BackButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { refreshRecentEntries } from '@/hooks/useDiaryDashboard';
@@ -22,7 +23,6 @@ const CIRCLE = require('@/assets/image/circle.gif');
 
 export default function NewEntryEditor() {
   const router = useRouter();
-  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const reducedMotion = useReducedMotion();
@@ -42,28 +42,26 @@ export default function NewEntryEditor() {
   const circleSize = Math.max(0, Math.min(280, areaHeight - 60));
 
   // não perde o texto se voltar sem salvar
-  usePreventRemove(content.trim() !== '' && !saved, ({ data }) => {
-    Alert.alert('Descartar nota?', 'O que você escreveu ainda não foi salvo.', [
-      { text: 'Continuar escrevendo', style: 'cancel' },
-      { text: 'Descartar', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
-    ]);
-  });
+  useUnsavedGuard(content.trim() !== '' && !saved, () => save());
 
   // só volta depois que a proteção acima foi desligada
   useEffect(() => {
     if (saved) router.back();
   }, [saved, router]);
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     const userId = session?.user.id;
-    if (!canSave || !userId) return;
+    if (!canSave || !userId) return false;
     setSaving(true);
     try {
       await createEntry(userId, content.trim(), localDateKey(openedAt));
       void refreshRecentEntries(userId);
       setSaved(true);
+      dialog.toast('Nota salva');
+      return true;
     } catch (error) {
-      Alert.alert('Não foi possível salvar a nota', errorMessage(error));
+      dialog.alert('Não foi possível salvar a nota', errorMessage(error));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -122,7 +120,7 @@ export default function NewEntryEditor() {
           />
         </View>
         <Pressable
-          onPress={save}
+          onPress={() => void save()}
           disabled={!canSave}
           accessibilityRole="button"
           accessibilityLabel="Salvar nota"

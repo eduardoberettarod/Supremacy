@@ -1,6 +1,7 @@
 import React, { memo, useCallback } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { dialog } from '@/components/Dialog';
 import { Chip, DetailPage, GoalStepper } from '@/components/HealthDetail';
 import Bars from '@/components/HealthDetail/Bars';
 import { styles as ui } from '@/components/HealthDetail/style';
@@ -31,8 +32,8 @@ export default function StepsScreen() {
   const remaining = goal - todaySteps;
 
   const updateGoal = useCallback((nextGoal: number) => {
-    void setGoal(nextGoal).catch((error: unknown) => {
-      Alert.alert(
+    void setGoal(nextGoal).then(() => dialog.toast('Meta atualizada')).catch((error: unknown) => {
+      dialog.alert(
         'Não foi possível salvar a meta',
         error instanceof Error ? error.message : String(error),
       );
@@ -40,7 +41,7 @@ export default function StepsScreen() {
   }, [setGoal]);
 
   const explainPermission = () => {
-    Alert.alert(
+    dialog.alert(
       'Acesso aos passos',
       'O Supremacy precisa ler seus registros de passos no Health Connect para mostrar o total diário e acompanhar sua meta. O acesso é somente de leitura e nenhum outro dado de saúde será solicitado.',
       [

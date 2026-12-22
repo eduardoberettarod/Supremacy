@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
 import CategoryForm from '@/components/CategoryForm';
 import CategoryInfoNote from '@/components/CategoryInfoNote';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
@@ -39,13 +40,13 @@ export default function CategoriesScreen() {
 
   const confirmDelete = useCallback(
     (category: FinancialCategory) =>
-      Alert.alert(`Excluir "${category.name}"?`, 'Essa ação não pode ser desfeita.', [
+      dialog.alert(`Excluir "${category.name}"?`, 'Essa ação não pode ser desfeita.', [
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Excluir',
           style: 'destructive',
           onPress: () => {
-            remove(category.id).catch((e: unknown) => Alert.alert('Não foi possível excluir', errorMessage(e)));
+            remove(category.id).then(() => dialog.toast('Categoria excluída')).catch((e: unknown) => dialog.alert('Não foi possível excluir', errorMessage(e)));
           },
         },
       ]),

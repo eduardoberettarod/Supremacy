@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { dialog } from '@/components/Dialog';
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
 import { DetailPage, Field, LoadState, PrimaryButton } from '@/components/HealthDetail';
 import { styles as ui } from '@/components/HealthDetail/style';
 import { useBodyMetrics } from '@/hooks/useBodyMetrics';
@@ -66,22 +68,34 @@ export default function BodyScreen() {
     return calculateBmi(weight ?? null, height ?? null);
   }, [form.weightKg, form.heightCm]);
 
-  const submit = async () => {
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const snapshot = JSON.stringify(form);
+  // a primeira leitura carregada vira a referência; salvar atualiza a referência
+  useEffect(() => {
+    if (loaded && baseline === null) setBaseline(snapshot);
+  }, [loaded, baseline, snapshot]);
+  useUnsavedGuard(baseline !== null && snapshot !== baseline, () => submit(), { leaveAfterSave: true });
+
+  const submit = async (): Promise<boolean> => {
+    const invalid = (message: string) => {
+      setFormError(message);
+      return false;
+    };
     const parsed = {} as BodyMetrics;
     for (const key of Object.keys(form) as FieldKey[]) {
       const value = parseMeasure(form[key]);
-      if (value === undefined) return setFormError('Use apenas números, com até 2 casas decimais (ex.: 72,5).');
+      if (value === undefined) return invalid('Use apenas números, com até 2 casas decimais (ex.: 72,5).');
       parsed[key] = value;
     }
     if (parsed.weightKg === null || parsed.weightKg < 20 || parsed.weightKg > 400) {
-      return setFormError('Informe um peso entre 20 e 400 kg.');
+      return invalid('Informe um peso entre 20 e 400 kg.');
     }
     if (parsed.heightCm === null || parsed.heightCm < 80 || parsed.heightCm > 260) {
-      return setFormError('Informe uma altura entre 80 e 260 cm.');
+      return invalid('Informe uma altura entre 80 e 260 cm.');
     }
     for (const { key, label } of OPTIONAL_FIELDS) {
       const value = parsed[key];
-      if (value !== null && (value < 5 || value > 300)) return setFormError(`${label}: informe um valor entre 5 e 300 cm.`);
+      if (value !== null && (value < 5 || value > 300)) return invalid(`${label}: informe um valor entre 5 e 300 cm.`);
     }
 
     setSaving(true);
@@ -89,9 +103,14 @@ export default function BodyScreen() {
     try {
       await save(parsed);
       setSaved(true);
+      setBaseline(snapshot);
+      dialog.toast('Medidas salvas');
       Keyboard.dismiss();
+      return true;
     } catch (e) {
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setFormError(errorMessage(e));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -145,7 +164,7 @@ export default function BodyScreen() {
           <View style={ui.section}>
             {!!formError && <Text style={ui.error} accessibilityLiveRegion="polite">{formError}</Text>}
             {saved && !formError && <Text style={ui.caption} accessibilityLiveRegion="polite">Dados salvos.</Text>}
-            <PrimaryButton label="Atualizar dados corporais" onPress={submit} loading={saving} />
+            <PrimaryButton label="Atualizar dados corporais" onPress={() => void submit()} loading={saving} />
           </View>
         </>
       )}

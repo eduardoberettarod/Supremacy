@@ -1,7 +1,7 @@
 import React from 'react';
-import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ExpenseForm from '@/components/Recurring/ExpenseForm';
 import Scroll from '@/components/Scroll';
@@ -9,7 +9,7 @@ import { StateView } from '@/components/Wishlist/ui';
 import { useRecurringExpenses } from '@/hooks/useRecurringExpenses';
 
 const warnImage = () =>
-  Alert.alert('Imagem não salva', 'A despesa foi salva, mas a imagem não. Tente adicioná-la em "Editar".');
+  dialog.alert('Imagem não salva', 'A despesa foi salva, mas a imagem não. Tente adicioná-la em "Editar".');
 
 // Sem id: cadastro. Com id: edição.
 export default function RecurringFormScreen() {

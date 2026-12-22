@@ -3,6 +3,8 @@ import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View } from 'r
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
+import { dialog } from '@/components/Dialog';
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
 import CategoryLimitEditor from '@/components/CategoryLimitEditor';
 import {
   CATEGORY_COLORS,
@@ -94,8 +96,12 @@ function CategoryForm({
     setError(null);
   }, []);
 
-  const submit = async () => {
-    if (!canSubmit) return;
+  const snapshot = JSON.stringify([type, name, iconKey, color, draft]);
+  const [savedSnapshot] = useState(snapshot);
+  const guard = useUnsavedGuard(snapshot !== savedSnapshot, () => submit(), { leaveAfterSave: !editing });
+
+  const submit = async (): Promise<boolean> => {
+    if (!canSubmit) return false;
     Keyboard.dismiss();
     setSaving(true);
     setError(null);
@@ -114,9 +120,14 @@ function CategoryForm({
         setColor(DEFAULT_COLOR);
         setDraft(EMPTY_DRAFT);
       }
+      dialog.toast(editing ? 'Categoria atualizada' : 'Categoria criada');
+      if (editing) guard.release();
       onDone();
+      return true;
     } catch (e) {
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setError(errorMessage(e));
+      return false;
     } finally {
       setSaving(false);
     }

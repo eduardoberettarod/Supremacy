@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { dialog } from '@/components/Dialog';
 import { Chip, DetailPage, GoalStepper, LoadState } from '@/components/HealthDetail';
 import { styles as ui } from '@/components/HealthDetail/style';
 import { useHydration } from '@/hooks/useHydration';
@@ -54,7 +55,7 @@ const CustomAmount = memo(function CustomAmount({ onAdd }: { onAdd: (ml: number)
 export default function HydrationScreen() {
   const { day, loading, error, add: addWater, setGoal, reset, reload } = useHydration();
   const add = useCallback((ml: number) => { void addWater(ml); }, [addWater]);
-  const changeGoal = useCallback((ml: number) => { void setGoal(ml); }, [setGoal]);
+  const changeGoal = useCallback((ml: number) => { void setGoal(ml).then((ok) => { if (ok) dialog.toast('Meta atualizada'); }); }, [setGoal]);
 
   if (!day) {
     return (
@@ -70,9 +71,9 @@ export default function HydrationScreen() {
   const remaining = goal - consumed;
 
   const confirmReset = () =>
-    Alert.alert('Zerar o dia?', 'O consumo de hoje voltará a 0 ml. A meta não muda.', [
+    dialog.alert('Zerar o dia?', 'O consumo de hoje voltará a 0 ml. A meta não muda.', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Zerar', style: 'destructive', onPress: () => { void reset(); } },
+      { text: 'Zerar', style: 'destructive', onPress: () => { void reset().then((ok) => { if (ok) dialog.toast('Consumo zerado'); }); } },
     ]);
 
   return (

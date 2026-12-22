@@ -1,10 +1,11 @@
 import React, { ComponentRef, useRef, useState } from 'react';
-import { Alert, Keyboard, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { dialog } from '@/components/Dialog';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ProgressBar from '@/components/ProgressBar';
 import Scroll from '@/components/Scroll';
@@ -81,7 +82,7 @@ export default function WishDetailScreen() {
       await action();
       return true;
     } catch (e) {
-      Alert.alert('Não foi possível concluir', errorMessage(e));
+      dialog.alert('Não foi possível concluir', errorMessage(e));
       return false;
     } finally {
       setBusy(false);
@@ -90,11 +91,14 @@ export default function WishDetailScreen() {
 
   const saveDraft = async () => {
     Keyboard.dismiss();
-    if (await run(() => updateSaved(item.id, centsToNumber(draft ?? '')))) setDraft(null);
+    if (await run(() => updateSaved(item.id, centsToNumber(draft ?? '')))) {
+      setDraft(null);
+      dialog.toast('Valor atualizado');
+    }
   };
 
   const confirmDelete = () =>
-    Alert.alert(`Excluir "${item.name}"?`, purchased ? 'A despesa da compra continua no Financeiro.' : 'Essa ação não pode ser desfeita.', [
+    dialog.alert(`Excluir "${item.name}"?`, purchased ? 'A despesa da compra continua no Financeiro.' : 'Essa ação não pode ser desfeita.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Excluir',
@@ -102,6 +106,7 @@ export default function WishDetailScreen() {
         onPress: () =>
           void run(async () => {
             await remove(item.id);
+            dialog.toast('Meta excluída');
             router.back();
           }),
       },
@@ -110,17 +115,17 @@ export default function WishDetailScreen() {
   const confirmOpenPurchaseLink = () => {
     const url = normalizePurchaseUrl(item.purchaseLocation);
     if (!url) {
-      Alert.alert('Link inválido', 'Edite a meta e informe um endereço web válido.');
+      dialog.alert('Link inválido', 'Edite a meta e informe um endereço web válido.');
       return;
     }
 
-    Alert.alert('Abrir link?', 'Deseja abrir este endereço fora do app?', [
+    dialog.alert('Abrir link?', 'Deseja abrir este endereço fora do app?', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Abrir',
         onPress: () => {
           void Linking.openURL(url).catch((e: unknown) =>
-            Alert.alert('Não foi possível abrir o link', errorMessage(e)),
+            dialog.alert('Não foi possível abrir o link', errorMessage(e)),
           );
         },
       },
@@ -254,7 +259,10 @@ export default function WishDetailScreen() {
               busy={busy}
               onCancel={() => setBuying(false)}
               onConfirm={async (input) => {
-                if (await run(() => purchase(item, input))) setBuying(false);
+                if (await run(() => purchase(item, input))) {
+                  setBuying(false);
+                  dialog.toast('Compra registrada');
+                }
               }}
             />
           </View>

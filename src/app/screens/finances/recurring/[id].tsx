@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import { toneColor } from '@/components/Recurring/ExpenseCard';
 import ExpenseIcon from '@/components/Recurring/ExpenseIcon';
@@ -68,7 +69,7 @@ export default function RecurringDetailScreen() {
       await action();
       return true;
     } catch (e) {
-      Alert.alert('Não foi possível concluir', errorMessage(e));
+      dialog.alert('Não foi possível concluir', errorMessage(e));
       return false;
     } finally {
       setBusy(false);
@@ -76,7 +77,7 @@ export default function RecurringDetailScreen() {
   };
 
   const confirmPay = () =>
-    Alert.alert(
+    dialog.alert(
       'Marcar como pago?',
       `${expense.name} · ${formatCurrency(expense.amount)}\nVencimento: ${dateLabel(expense.nextDueDate)}`,
       [
@@ -86,12 +87,12 @@ export default function RecurringDetailScreen() {
           onPress: () =>
             void run(async () => {
               const result = await pay(expense, category?.name ?? null);
-              if (result.alreadyProcessed) Alert.alert('Já registrado', 'Este vencimento já tinha sido marcado como pago.');
+              if (result.alreadyProcessed) dialog.alert('Já registrado', 'Este vencimento já tinha sido marcado como pago.');
               else if (result.transactionFailed) {
-                Alert.alert('Pagamento registrado', 'O pagamento foi salvo. A saída aparecerá em Movimentações na próxima vez que você abrir a página.');
+                dialog.alert('Pagamento registrado', 'O pagamento foi salvo. A saída aparecerá em Movimentações na próxima vez que você abrir a página.');
               } else if (result.historyFailed) {
-                Alert.alert('Pagamento registrado', 'O pagamento foi salvo. O histórico deste aparelho será atualizado automaticamente na próxima vez que você abrir a tela.');
-              }
+                dialog.alert('Pagamento registrado', 'O pagamento foi salvo. O histórico deste aparelho será atualizado automaticamente na próxima vez que você abrir a tela.');
+              } else dialog.toast('Pagamento registrado');
             }),
         },
       ],
@@ -104,21 +105,25 @@ export default function RecurringDetailScreen() {
       resume: { title: 'Retomar recorrência?', body: 'O próximo vencimento será o primeiro a partir de hoje.', confirm: 'Retomar' },
     };
     const text = texts[action];
-    Alert.alert(text.title, text.body, [
+    dialog.alert(text.title, text.body, [
       { text: 'Cancelar', style: 'cancel' },
-      { text: text.confirm, onPress: () => void run(() => changeStatus(expense, action)) },
+      { text: text.confirm, onPress: () => void run(async () => {
+        await changeStatus(expense, action);
+        dialog.toast('Situação atualizada');
+      }) },
     ]);
   };
 
   const doDelete = (keepHistory: boolean) =>
     void run(async () => {
       await remove(expense.id, keepHistory);
+      dialog.toast('Despesa excluída');
       router.back();
     });
 
   // O histórico local só é apagado se a pessoa escolher isso explicitamente.
   const confirmDelete = () =>
-    Alert.alert(
+    dialog.alert(
       `Excluir "${expense.name}"?`,
       history.length > 0
         ? `Há ${history.length} ${history.length === 1 ? 'pagamento' : 'pagamentos'} no histórico deste aparelho. Movimentações financeiras já realizadas não são apagadas.`

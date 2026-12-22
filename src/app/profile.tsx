@@ -1,7 +1,8 @@
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
+import { dialog } from "@/components/Dialog";
 import BackButton from "@/components/BackButton";
 import Scroll from "@/components/Scroll";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,7 +18,7 @@ export default function ProfileScreen() {
       await signOut();
       router.replace("/");
     } catch (error) {
-      Alert.alert(
+      dialog.alert(
         "Não foi possível sair",
         error instanceof Error ? error.message : String(error),
       );

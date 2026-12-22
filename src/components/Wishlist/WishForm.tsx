@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
+import { dialog } from '@/components/Dialog';
 import MoneyInput from '@/components/Wishlist/MoneyInput';
 import WishImage from '@/components/Wishlist/WishImage';
 import { Button } from '@/components/Wishlist/ui';
@@ -72,15 +74,20 @@ export default function WishForm({ initial, onSubmit }: Props) {
       });
       if (!result.canceled) setPicked(result.assets[0].uri);
     } catch (e) {
-      Alert.alert('Não foi possível abrir a galeria', errorMessage(e));
+      dialog.alert('Não foi possível abrir a galeria', errorMessage(e));
     }
   };
 
-  const submit = async () => {
-    if (!valid || saving) return;
+  const snapshot = JSON.stringify([name, digits, category, months, description, purchaseLocation, purchaseLocationIsLink, picked]);
+  const [savedSnapshot] = useState(snapshot);
+  const guard = useUnsavedGuard(snapshot !== savedSnapshot, () => submit());
+
+  const submit = async (): Promise<boolean> => {
+    if (!valid || saving) return false;
     Keyboard.dismiss();
     setSaving(true);
     setError(null);
+    guard.release();
     try {
       const reschedule = months !== initialMonths || !initial?.targetDate;
       await onSubmit(
@@ -96,9 +103,14 @@ export default function WishForm({ initial, onSubmit }: Props) {
         reschedule,
         picked,
       );
+      dialog.toast(initial ? 'Meta atualizada' : 'Meta criada');
+      return true;
     } catch (e) {
+      guard.hold();
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setError(errorMessage(e));
       setSaving(false);
+      return false;
     }
   };
 
@@ -196,7 +208,7 @@ export default function WishForm({ initial, onSubmit }: Props) {
 
       {!!error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
 
-      <Button label={initial ? 'Salvar alterações' : 'Adicionar meta'} onPress={submit} disabled={!valid} busy={saving} />
+      <Button label={initial ? 'Salvar alterações' : 'Adicionar meta'} onPress={() => void submit()} disabled={!valid} busy={saving} />
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { dialog } from '@/components/Dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { createUserResource } from '@/hooks/createUserResource';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -67,10 +68,13 @@ export function useHydration() {
     resource.mutate(userId, () => change(start));
     try {
       await persist(userId);
+      return true;
     } catch (error) {
       await resource.load(userId, true);
       if (resource.get(userId).error) resource.mutate(userId, () => start);
       resource.fail(userId, `Não foi possível salvar: ${errorMessage(error)}`);
+      dialog.alert('Não foi possível salvar', errorMessage(error));
+      return false;
     }
   }, [userId]);
 
@@ -80,7 +84,7 @@ export function useHydration() {
   );
 
   const setGoal = useCallback((goalMl: number) => {
-    if (!Number.isInteger(goalMl) || goalMl < MIN_GOAL_ML || goalMl > MAX_GOAL_ML) return Promise.resolve();
+    if (!Number.isInteger(goalMl) || goalMl < MIN_GOAL_ML || goalMl > MAX_GOAL_ML) return Promise.resolve(false);
     return apply((current) => ({ ...current, goalMl }));
   }, [apply]);
 

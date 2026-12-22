@@ -19,6 +19,7 @@ import { colors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { ModuleSwitcher } from "@/components/ModuleSwitcher";
 import AuthScreen from "@/components/AuthScreen";
+import { DialogHost } from "@/components/Dialog";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { MODULES } from "@/navigation/pages";
 
@@ -46,6 +47,7 @@ export default function Layout() {
         <AuthProvider>
           <AuthenticatedLayout />
         </AuthProvider>
+        <DialogHost />
       </KeyboardProvider>
     </GestureHandlerRootView>
   )

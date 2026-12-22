@@ -1,7 +1,7 @@
 import React from 'react';
-import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import Scroll from '@/components/Scroll';
 import WishForm from '@/components/Wishlist/WishForm';
@@ -15,7 +15,7 @@ export default function WishFormScreen() {
   const { items, loaded, loading, error, create, update, reload } = useWishlist();
   const item = items.find((current) => current.id === id);
   const warnImage = () =>
-    Alert.alert('Imagem não salva', 'A meta foi salva, mas a imagem não. Tente adicioná-la em "Editar meta".');
+    dialog.alert('Imagem não salva', 'A meta foi salva, mas a imagem não. Tente adicioná-la em "Editar meta".');
 
   return (
     <Scroll moduleGradient="finances">

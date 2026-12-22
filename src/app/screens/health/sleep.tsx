@@ -1,7 +1,9 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { askUnsaved, useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
+import { dialog } from '@/components/Dialog';
 import { Chip, DetailPage, Field, LoadState, PrimaryButton } from '@/components/HealthDetail';
 import { styles as ui } from '@/components/HealthDetail/style';
 import Bars from '@/components/HealthDetail/Bars';
@@ -52,9 +54,18 @@ const SleepForm = memo(function SleepForm({ record, onSubmit, onCancel }: FormPr
     return 'durationMinutes' in result ? result.durationMinutes : null;
   }, [wakeDate, bedtime, wakeTime]);
 
-  const submit = async () => {
+  const snapshot = JSON.stringify([wakeDate, bedtime, wakeTime, quality]);
+  const [savedSnapshot] = useState(snapshot);
+  const dirty = record ? snapshot !== savedSnapshot : !!(bedtime || wakeTime || quality);
+  useUnsavedGuard(dirty, () => submit(), { leaveAfterSave: true });
+  const cancel = () => (dirty ? askUnsaved(() => submit(), () => onCancel?.()) : onCancel?.());
+
+  const submit = async (): Promise<boolean> => {
     const result = buildSleepInterval(wakeDate, bedtime, wakeTime);
-    if ('error' in result) return setError(result.error);
+    if ('error' in result) {
+      setError(result.error);
+      return false;
+    }
 
     setSaving(true);
     setError('');
@@ -63,6 +74,7 @@ const SleepForm = memo(function SleepForm({ record, onSubmit, onCancel }: FormPr
         { sleepDate: wakeDate, start: result.start, end: result.end, durationMinutes: result.durationMinutes, quality },
         record?.id,
       );
+      dialog.toast(record ? 'Registro atualizado' : 'Noite registrada');
       Keyboard.dismiss();
       if (record) onCancel?.();
       else {
@@ -70,8 +82,11 @@ const SleepForm = memo(function SleepForm({ record, onSubmit, onCancel }: FormPr
         setWakeTime('');
         setQuality(null);
       }
+      return true;
     } catch (e) {
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setError(errorMessage(e));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -117,9 +132,9 @@ const SleepForm = memo(function SleepForm({ record, onSubmit, onCancel }: FormPr
       </View>
 
       {!!error && <Text style={ui.error} accessibilityLiveRegion="polite">{error}</Text>}
-      <PrimaryButton label={record ? 'Salvar alterações' : 'Registrar noite'} onPress={submit} loading={saving} />
+      <PrimaryButton label={record ? 'Salvar alterações' : 'Registrar noite'} onPress={() => void submit()} loading={saving} />
       {record && (
-        <Pressable onPress={onCancel} accessibilityRole="button" style={ui.link}>
+        <Pressable onPress={cancel} accessibilityRole="button" style={ui.link}>
           <Text style={local.cancel}>Cancelar edição</Text>
         </Pressable>
       )}
@@ -192,15 +207,18 @@ export default function SleepScreen() {
   const stopEditing = useCallback(() => setEditingId(null), []);
 
   const confirmDelete = useCallback((record: SleepRecord) => {
-    Alert.alert('Excluir registro?', `Noite de ${formatLocalDateLabel(record.sleepDate)} (${formatDuration(record.durationMinutes)}).`, [
+    dialog.alert('Excluir registro?', `Noite de ${formatLocalDateLabel(record.sleepDate)} (${formatDuration(record.durationMinutes)}).`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Excluir',
         style: 'destructive',
         onPress: () => {
           remove(record.id)
-            .then(() => setEditingId((current) => (current === record.id ? null : current)))
-            .catch((e: unknown) => Alert.alert('Não foi possível excluir', errorMessage(e)));
+            .then(() => {
+              setEditingId((current) => (current === record.id ? null : current));
+              dialog.toast('Registro excluído');
+            })
+            .catch((e: unknown) => dialog.alert('Não foi possível excluir', errorMessage(e)));
         },
       },
     ]);

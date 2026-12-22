@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { dialog } from '@/components/Dialog';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import ChipTabs from '@/components/Recurring/ChipTabs';
 import Scroll from '@/components/Scroll';
@@ -55,7 +56,7 @@ export default function TransactionsScreen() {
   const monthName = MONTH.format(new Date());
 
   const confirmClear = () =>
-    Alert.alert(
+    dialog.alert(
       'Zerar todas as movimentações?',
       'Todas as receitas e despesas serão apagadas, inclusive as geradas por pagamentos recorrentes e compras da lista de desejos. Categorias e despesas recorrentes continuam. Esta ação não pode ser desfeita.',
       [
@@ -67,8 +68,9 @@ export default function TransactionsScreen() {
             setClearing(true);
             try {
               await removeAll();
+              dialog.toast('Movimentações apagadas');
             } catch (e) {
-              Alert.alert('Não foi possível concluir', errorMessage(e));
+              dialog.alert('Não foi possível concluir', errorMessage(e));
             } finally {
               setClearing(false);
             }

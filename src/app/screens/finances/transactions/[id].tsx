@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import Scroll from '@/components/Scroll';
 import { TransactionIcon, originLabel, typeColor } from '@/components/Transactions/TransactionRow';
@@ -56,7 +57,7 @@ export default function TransactionDetailScreen() {
   const manual = transaction.origin === 'manual';
 
   const confirmDelete = () =>
-    Alert.alert(
+    dialog.alert(
       `Excluir "${transaction.description}"?`,
       manual
         ? 'Esta ação não pode ser desfeita.'
@@ -70,9 +71,10 @@ export default function TransactionDetailScreen() {
             setBusy(true);
             try {
               await remove(transaction.id);
+              dialog.toast('Movimentação excluída');
               router.back();
             } catch (e) {
-              Alert.alert('Não foi possível concluir', errorMessage(e));
+              dialog.alert('Não foi possível concluir', errorMessage(e));
               setBusy(false);
             }
           },

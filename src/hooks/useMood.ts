@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { dialog } from '@/components/Dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { errorMessage } from '@/utils/errors';
 
@@ -32,7 +32,7 @@ export function useMood() {
         if (active) setMood(MOODS.find((item) => item.id === stored)?.id ?? null);
       })
       .catch((error: unknown) => {
-        if (active) Alert.alert('Não foi possível carregar o humor', errorMessage(error));
+        if (active) dialog.alert('Não foi possível carregar o humor', errorMessage(error));
       })
       .finally(() => {
         if (active) setReady(true);
@@ -47,7 +47,7 @@ export function useMood() {
     const value = next === mood ? null : next;
     setMood(value);
     const saving = value ? AsyncStorage.setItem(key, value) : AsyncStorage.removeItem(key);
-    saving.catch((error: unknown) => Alert.alert('Não foi possível salvar o humor', errorMessage(error)));
+    saving.catch((error: unknown) => dialog.alert('Não foi possível salvar o humor', errorMessage(error)));
   };
 
   return { mood, ready, select };

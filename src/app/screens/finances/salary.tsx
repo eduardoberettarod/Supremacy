@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
 import FinanceScreenHeader from '@/components/FinanceScreenHeader';
 import Scroll from '@/components/Scroll';
 import { useSalary } from '@/hooks/useSalary';
@@ -27,16 +29,23 @@ export default function SalaryScreen() {
   const amount = centsToNumber(digits);
   const canSave = amount > 0 && amount !== salary && !saving;
 
-  const submit = async () => {
-    if (!canSave) return;
+  const guard = useUnsavedGuard(touched && amount !== (salary ?? 0), () => submit());
+
+  const submit = async (): Promise<boolean> => {
+    if (!canSave) return false;
     Keyboard.dismiss();
     setSaving(true);
     setError(null);
     try {
       await save(amount);
+      dialog.toast('Salário salvo');
+      guard.release();
       router.back();
+      return true;
     } catch (e) {
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setError(errorMessage(e));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -86,7 +95,7 @@ export default function SalaryScreen() {
           )}
 
           <Pressable
-            onPress={submit}
+            onPress={() => void submit()}
             disabled={!canSave}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSave, busy: saving }}

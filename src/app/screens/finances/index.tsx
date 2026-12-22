@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Pressable, View, Text, TouchableOpacity } from "react-native";
+import { Pressable, View, Text, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { dialog } from "@/components/Dialog";
 import HeaderGradientImage from "@/components/HeaderGradientImage";
 import Scroll from "@/components/Scroll";
 import FinancesDashboard from "@/components/FinancesDashboard";
@@ -54,7 +55,7 @@ export default function FinancesScreen() {
       .catch((error: unknown) => {
         if (!active) return;
         setValuesVisible(false);
-        Alert.alert(
+        dialog.alert(
           "Não foi possível carregar a preferência",
           `Os valores permanecerão ocultos nesta sessão. ${errorMessage(error)}`,
         );
@@ -71,7 +72,7 @@ export default function FinancesScreen() {
   useEffect(() => {
     if (!visibilityReady) return;
     AsyncStorage.setItem(VALUES_VISIBLE_KEY, String(valuesVisible)).catch((error: unknown) => {
-      Alert.alert("Não foi possível salvar a preferência", errorMessage(error));
+      dialog.alert("Não foi possível salvar a preferência", errorMessage(error));
     });
   }, [valuesVisible, visibilityReady]);
 

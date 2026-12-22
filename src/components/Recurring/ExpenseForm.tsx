@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
+import { dialog } from '@/components/Dialog';
 import DateInput from '@/components/Recurring/DateInput';
 import ExpenseIcon from '@/components/Recurring/ExpenseIcon';
 import MoneyInput from '@/components/Wishlist/MoneyInput';
@@ -83,7 +85,7 @@ export default function ExpenseForm({ initial, onSubmit }: Props) {
         setRemoved(false);
       }
     } catch (e) {
-      Alert.alert('Não foi possível abrir a galeria', errorMessage(e));
+      dialog.alert('Não foi possível abrir a galeria', errorMessage(e));
     }
   };
 
@@ -92,17 +94,27 @@ export default function ExpenseForm({ initial, onSubmit }: Props) {
     setRemoved(true);
   };
 
-  const submit = async () => {
-    if (!valid || saving || !startDate || !method) return;
+  const snapshot = JSON.stringify([name, digits, categoryId, frequency, dateDigits, method, picked, removed]);
+  const [savedSnapshot] = useState(snapshot);
+  const guard = useUnsavedGuard(snapshot !== savedSnapshot, () => submit());
+
+  const submit = async (): Promise<boolean> => {
+    if (!valid || saving || !startDate || !method) return false;
     Keyboard.dismiss();
     setSaving(true);
     setError(null);
+    guard.release();
     try {
       const image: ImageChange = picked ? { uri: picked } : removed ? 'remove' : 'keep';
       await onSubmit({ name, amount, categoryId, frequency, paymentMethod: method, startDate }, image);
+      dialog.toast(initial ? 'Despesa atualizada' : 'Despesa adicionada');
+      return true;
     } catch (e) {
+      guard.hold();
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setError(errorMessage(e));
       setSaving(false);
+      return false;
     }
   };
 
@@ -206,7 +218,7 @@ export default function ExpenseForm({ initial, onSubmit }: Props) {
 
       {!!error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
 
-      <Button label={initial ? 'Salvar alterações' : 'Criar despesa recorrente'} onPress={submit} disabled={!valid} busy={saving} />
+      <Button label={initial ? 'Salvar alterações' : 'Criar despesa recorrente'} onPress={() => void submit()} disabled={!valid} busy={saving} />
     </View>
   );
 }

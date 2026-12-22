@@ -3,6 +3,8 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
+import { dialog } from '@/components/Dialog';
+import { useUnsavedGuard } from '@/components/Dialog/useUnsavedGuard';
 import DateInput from '@/components/Recurring/DateInput';
 import TypeSwitch from '@/components/Transactions/TypeSwitch';
 import MoneyInput from '@/components/Wishlist/MoneyInput';
@@ -55,16 +57,26 @@ export default function TransactionForm({ initial, onSubmit }: Props) {
     setCategoryId('');
   };
 
-  const submit = async () => {
-    if (!valid || saving || !date) return;
+  const snapshot = JSON.stringify([type, description, digits, categoryId, dateDigits]);
+  const [savedSnapshot] = useState(snapshot);
+  const guard = useUnsavedGuard(snapshot !== savedSnapshot, () => submit());
+
+  const submit = async (): Promise<boolean> => {
+    if (!valid || saving || !date) return false;
     Keyboard.dismiss();
     setSaving(true);
     setError(null);
+    guard.release();
     try {
       await onSubmit({ type, description, amount, categoryId: categoryId || null, date });
+      dialog.toast(initial ? 'Movimentação atualizada' : 'Movimentação adicionada');
+      return true;
     } catch (e) {
+      guard.hold();
+      dialog.alert('Não foi possível salvar', errorMessage(e));
       setError(errorMessage(e));
       setSaving(false);
+      return false;
     }
   };
 
@@ -133,7 +145,7 @@ export default function TransactionForm({ initial, onSubmit }: Props) {
 
       <Button
         label={initial ? 'Salvar alterações' : type === 'income' ? 'Adicionar receita' : 'Adicionar despesa'}
-        onPress={submit}
+        onPress={() => void submit()}
         disabled={!valid}
         busy={saving}
       />
