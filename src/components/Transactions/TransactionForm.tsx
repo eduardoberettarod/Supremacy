@@ -73,7 +73,7 @@ export default function TransactionForm({ initial, onSubmit }: Props) {
       return true;
     } catch (e) {
       guard.hold();
-      dialog.alert('Não foi possível salvar', errorMessage(e));
+      dialog.toast('Não foi possível salvar', 'error', errorMessage(e));
       setError(errorMessage(e));
       setSaving(false);
       return false;

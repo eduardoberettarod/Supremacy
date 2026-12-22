@@ -18,10 +18,7 @@ export default function ProfileScreen() {
       await signOut();
       router.replace("/");
     } catch (error) {
-      dialog.alert(
-        "Não foi possível sair",
-        error instanceof Error ? error.message : String(error),
-      );
+      dialog.toast('Não foi possível sair', 'error', error instanceof Error ? error.message : String(error));
     }
   };
 

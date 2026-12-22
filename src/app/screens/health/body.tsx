@@ -108,7 +108,7 @@ export default function BodyScreen() {
       Keyboard.dismiss();
       return true;
     } catch (e) {
-      dialog.alert('Não foi possível salvar', errorMessage(e));
+      dialog.toast('Não foi possível salvar', 'error', errorMessage(e));
       setFormError(errorMessage(e));
       return false;
     } finally {

@@ -74,7 +74,7 @@ export default function WishForm({ initial, onSubmit }: Props) {
       });
       if (!result.canceled) setPicked(result.assets[0].uri);
     } catch (e) {
-      dialog.alert('Não foi possível abrir a galeria', errorMessage(e));
+      dialog.toast('Não foi possível abrir a galeria', 'error', errorMessage(e));
     }
   };
 
@@ -107,7 +107,7 @@ export default function WishForm({ initial, onSubmit }: Props) {
       return true;
     } catch (e) {
       guard.hold();
-      dialog.alert('Não foi possível salvar', errorMessage(e));
+      dialog.toast('Não foi possível salvar', 'error', errorMessage(e));
       setError(errorMessage(e));
       setSaving(false);
       return false;

@@ -1,13 +1,23 @@
 import React, { useEffect, useSyncExternalStore } from 'react';
 import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInUp, FadeOut, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
 type DialogButton = { text: string; style?: 'default' | 'cancel' | 'destructive'; onPress?: () => void };
 type DialogItem = { id: number; title: string; message?: string; buttons: DialogButton[] };
+type ToastType = 'success' | 'delete' | 'error';
+type ToastItem = { id: number; text: string; type: ToastType; detail?: string };
+
+const TOASTS = {
+  success: { icon: 'check-circle-outline', color: colors.health.medium, background: 'rgba(16, 185, 129, 0.14)', duration: 2500 },
+  delete: { icon: 'trash-can-outline', color: colors.red[300], background: 'rgba(255, 158, 158, 0.12)', duration: 2500 },
+  // erro fica mais tempo na tela para dar tempo de ler o motivo
+  error: { icon: 'alert-circle-outline', color: colors.orange[400], background: 'rgba(245, 158, 11, 0.14)', duration: 4500 },
+} as const;
 
 // fila fora do React: permite abrir o modal de telas, hooks e callbacks
 let queue: DialogItem[] = [];
@@ -20,21 +30,22 @@ const subscribe = (listener: () => void) => {
 };
 const current = () => queue[0];
 
-let notice: { id: number; text: string } | undefined;
+let notice: ToastItem | undefined;
 let timer: ReturnType<typeof setTimeout>;
 const currentNotice = () => notice;
 
 export const dialog = {
-  pending: () => queue.length > 0,
-  // aviso curto de sucesso: não interrompe e some sozinho
-  toast(text: string) {
+  // há um modal aberto ou um erro visível
+  pending: () => queue.length > 0 || notice?.type === 'error',
+  // aviso curto no topo: não interrompe e some sozinho
+  toast(text: string, type: ToastType = 'success', detail?: string) {
     clearTimeout(timer);
-    notice = { id: nextId++, text };
+    notice = { id: nextId++, text, type, detail };
     emit();
     timer = setTimeout(() => {
       notice = undefined;
       emit();
-    }, 2500);
+    }, TOASTS[type].duration);
   },
   alert(title: string, message?: string, buttons?: DialogButton[]) {
     Keyboard.dismiss();
@@ -83,12 +94,22 @@ export function DialogHost() {
       {toast && (
         <Animated.View
           key={toast.id}
-          entering={FadeIn.duration(150)}
-          exiting={FadeOut.duration(150)}
+          entering={FadeInUp.duration(220)}
+          exiting={FadeOutUp.duration(160)}
           pointerEvents="none"
-          style={[styles.toast, { bottom: insets.bottom + 88 }]}
+          style={[styles.toastLayer, { top: insets.top + 12 }]}
         >
-          <Text style={styles.toastText} accessibilityLiveRegion="polite">{toast.text}</Text>
+          <View style={styles.toast} accessible accessibilityLiveRegion="polite">
+            <View style={[styles.toastIcon, { backgroundColor: TOASTS[toast.type].background }]}>
+              <MaterialCommunityIcons name={TOASTS[toast.type].icon} size={20} color={TOASTS[toast.type].color} />
+            </View>
+            <View style={styles.toastContent}>
+              <Text style={styles.toastText}>{toast.text}</Text>
+              {!!toast.detail && (
+                <Text style={styles.toastDetail} numberOfLines={3}>{toast.detail}</Text>
+              )}
+            </View>
+          </View>
         </Animated.View>
       )}
       {item && (
@@ -142,6 +163,10 @@ const styles = StyleSheet.create({
   cancelText: { fontFamily: fonts.medium, color: colors.gray[400] },
   dangerText: { color: colors.red[400] },
   pressed: { opacity: 0.6 },
-  toast: { position: 'absolute', alignSelf: 'center', maxWidth: '85%', zIndex: 1999, elevation: 19, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, backgroundColor: colors.surface.borderStrong },
-  toastText: { fontFamily: fonts.medium, fontSize: 13, color: colors.white, textAlign: 'center' },
+  toastLayer: { position: 'absolute', left: 16, right: 16, alignItems: 'center', zIndex: 1999, elevation: 19 },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 360, paddingVertical: 10, paddingLeft: 10, paddingRight: 18, borderRadius: 16, borderWidth: 1, borderColor: colors.surface.borderStrong, backgroundColor: colors.surface.raised },
+  toastIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  toastContent: { flexShrink: 1, gap: 2 },
+  toastText: { fontFamily: fonts.medium, fontSize: 14, color: colors.white },
+  toastDetail: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.gray[400] },
 });

@@ -68,9 +68,9 @@ export default function TransactionsScreen() {
             setClearing(true);
             try {
               await removeAll();
-              dialog.toast('Movimentações apagadas');
+              dialog.toast('Movimentações apagadas', 'delete');
             } catch (e) {
-              dialog.alert('Não foi possível concluir', errorMessage(e));
+              dialog.toast('Não foi possível concluir', 'error', errorMessage(e));
             } finally {
               setClearing(false);
             }

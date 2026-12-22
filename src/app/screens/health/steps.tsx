@@ -33,10 +33,7 @@ export default function StepsScreen() {
 
   const updateGoal = useCallback((nextGoal: number) => {
     void setGoal(nextGoal).then(() => dialog.toast('Meta atualizada')).catch((error: unknown) => {
-      dialog.alert(
-        'Não foi possível salvar a meta',
-        error instanceof Error ? error.message : String(error),
-      );
+      dialog.toast('Não foi possível salvar a meta', 'error', error instanceof Error ? error.message : String(error));
     });
   }, [setGoal]);
 

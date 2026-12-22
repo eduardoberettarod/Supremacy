@@ -84,7 +84,7 @@ const SleepForm = memo(function SleepForm({ record, onSubmit, onCancel }: FormPr
       }
       return true;
     } catch (e) {
-      dialog.alert('Não foi possível salvar', errorMessage(e));
+      dialog.toast('Não foi possível salvar', 'error', errorMessage(e));
       setError(errorMessage(e));
       return false;
     } finally {
@@ -216,9 +216,9 @@ export default function SleepScreen() {
           remove(record.id)
             .then(() => {
               setEditingId((current) => (current === record.id ? null : current));
-              dialog.toast('Registro excluído');
+              dialog.toast('Registro excluído', 'delete');
             })
-            .catch((e: unknown) => dialog.alert('Não foi possível excluir', errorMessage(e)));
+            .catch((e: unknown) => dialog.toast('Não foi possível excluir', 'error', errorMessage(e)));
         },
       },
     ]);

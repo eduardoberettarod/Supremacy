@@ -73,7 +73,7 @@ export function useHydration() {
       await resource.load(userId, true);
       if (resource.get(userId).error) resource.mutate(userId, () => start);
       resource.fail(userId, `Não foi possível salvar: ${errorMessage(error)}`);
-      dialog.alert('Não foi possível salvar', errorMessage(error));
+      dialog.toast('Não foi possível salvar', 'error', errorMessage(error));
       return false;
     }
   }, [userId]);

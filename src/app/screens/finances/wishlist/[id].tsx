@@ -82,7 +82,7 @@ export default function WishDetailScreen() {
       await action();
       return true;
     } catch (e) {
-      dialog.alert('Não foi possível concluir', errorMessage(e));
+      dialog.toast('Não foi possível concluir', 'error', errorMessage(e));
       return false;
     } finally {
       setBusy(false);
@@ -106,7 +106,7 @@ export default function WishDetailScreen() {
         onPress: () =>
           void run(async () => {
             await remove(item.id);
-            dialog.toast('Meta excluída');
+            dialog.toast('Meta excluída', 'delete');
             router.back();
           }),
       },
@@ -115,7 +115,7 @@ export default function WishDetailScreen() {
   const confirmOpenPurchaseLink = () => {
     const url = normalizePurchaseUrl(item.purchaseLocation);
     if (!url) {
-      dialog.alert('Link inválido', 'Edite a meta e informe um endereço web válido.');
+      dialog.toast('Link inválido', 'error', 'Edite a meta e informe um endereço web válido.');
       return;
     }
 
@@ -125,7 +125,7 @@ export default function WishDetailScreen() {
         text: 'Abrir',
         onPress: () => {
           void Linking.openURL(url).catch((e: unknown) =>
-            dialog.alert('Não foi possível abrir o link', errorMessage(e)),
+            dialog.toast('Não foi possível abrir o link', 'error', errorMessage(e)),
           );
         },
       },

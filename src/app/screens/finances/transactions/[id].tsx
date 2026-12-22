@@ -71,10 +71,10 @@ export default function TransactionDetailScreen() {
             setBusy(true);
             try {
               await remove(transaction.id);
-              dialog.toast('Movimentação excluída');
+              dialog.toast('Movimentação excluída', 'delete');
               router.back();
             } catch (e) {
-              dialog.alert('Não foi possível concluir', errorMessage(e));
+              dialog.toast('Não foi possível concluir', 'error', errorMessage(e));
               setBusy(false);
             }
           },

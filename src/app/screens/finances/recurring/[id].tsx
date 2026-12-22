@@ -69,7 +69,7 @@ export default function RecurringDetailScreen() {
       await action();
       return true;
     } catch (e) {
-      dialog.alert('Não foi possível concluir', errorMessage(e));
+      dialog.toast('Não foi possível concluir', 'error', errorMessage(e));
       return false;
     } finally {
       setBusy(false);
@@ -117,7 +117,7 @@ export default function RecurringDetailScreen() {
   const doDelete = (keepHistory: boolean) =>
     void run(async () => {
       await remove(expense.id, keepHistory);
-      dialog.toast('Despesa excluída');
+      dialog.toast('Despesa excluída', 'delete');
       router.back();
     });
 

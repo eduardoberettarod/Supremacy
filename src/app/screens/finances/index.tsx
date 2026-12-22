@@ -55,10 +55,7 @@ export default function FinancesScreen() {
       .catch((error: unknown) => {
         if (!active) return;
         setValuesVisible(false);
-        dialog.alert(
-          "Não foi possível carregar a preferência",
-          `Os valores permanecerão ocultos nesta sessão. ${errorMessage(error)}`,
-        );
+        dialog.toast('Não foi possível carregar a preferência', 'error', `Os valores permanecerão ocultos nesta sessão. ${errorMessage(error)}`);
       })
       .finally(() => {
         if (active) setVisibilityReady(true);
@@ -72,7 +69,7 @@ export default function FinancesScreen() {
   useEffect(() => {
     if (!visibilityReady) return;
     AsyncStorage.setItem(VALUES_VISIBLE_KEY, String(valuesVisible)).catch((error: unknown) => {
-      dialog.alert("Não foi possível salvar a preferência", errorMessage(error));
+      dialog.toast('Não foi possível salvar a preferência', 'error', errorMessage(error));
     });
   }, [valuesVisible, visibilityReady]);
 

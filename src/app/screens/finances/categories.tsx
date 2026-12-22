@@ -46,7 +46,7 @@ export default function CategoriesScreen() {
           text: 'Excluir',
           style: 'destructive',
           onPress: () => {
-            remove(category.id).then(() => dialog.toast('Categoria excluída')).catch((e: unknown) => dialog.alert('Não foi possível excluir', errorMessage(e)));
+            remove(category.id).then(() => dialog.toast('Categoria excluída', 'delete')).catch((e: unknown) => dialog.toast('Não foi possível excluir', 'error', errorMessage(e)));
           },
         },
       ]),

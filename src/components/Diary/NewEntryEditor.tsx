@@ -60,7 +60,7 @@ export default function NewEntryEditor() {
       dialog.toast('Nota salva');
       return true;
     } catch (error) {
-      dialog.alert('Não foi possível salvar a nota', errorMessage(error));
+      dialog.toast('Não foi possível salvar a nota', 'error', errorMessage(error));
       return false;
     } finally {
       setSaving(false);

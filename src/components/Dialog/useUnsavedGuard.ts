@@ -12,8 +12,8 @@ export function askUnsaved(save: Save, discard: () => void) {
       text: 'Salvar',
       onPress: () => {
         void save().then((ok) => {
-          // o erro da operação já abre um modal; aqui cobre campos incompletos
-          if (!ok && !dialog.pending()) dialog.alert('Não foi possível salvar', 'Confira os campos. O que você preencheu foi mantido.');
+          // o erro da operação já mostra um aviso; aqui cobre campos incompletos
+          if (!ok && !dialog.pending()) dialog.toast('Não foi possível salvar', 'error', 'Confira os campos. O que você preencheu foi mantido.');
         });
       },
     },

@@ -73,7 +73,7 @@ export default function HydrationScreen() {
   const confirmReset = () =>
     dialog.alert('Zerar o dia?', 'O consumo de hoje voltará a 0 ml. A meta não muda.', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Zerar', style: 'destructive', onPress: () => { void reset().then((ok) => { if (ok) dialog.toast('Consumo zerado'); }); } },
+      { text: 'Zerar', style: 'destructive', onPress: () => { void reset().then((ok) => { if (ok) dialog.toast('Consumo zerado', 'delete'); }); } },
     ]);
 
   return (

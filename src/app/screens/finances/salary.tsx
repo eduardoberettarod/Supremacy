@@ -43,7 +43,7 @@ export default function SalaryScreen() {
       router.back();
       return true;
     } catch (e) {
-      dialog.alert('Não foi possível salvar', errorMessage(e));
+      dialog.toast('Não foi possível salvar', 'error', errorMessage(e));
       setError(errorMessage(e));
       return false;
     } finally {
