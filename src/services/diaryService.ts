@@ -39,6 +39,11 @@ export async function fetchRecentEntries(userId: string): Promise<DiaryEntrySumm
   return data.map((row) => ({ id: row.id, title: row.title, content: row.content, date: row.entry_date }));
 }
 
+export async function createEntry(userId: string, content: string, date: string): Promise<void> {
+  const { error } = await supabase.from('diary_entries').insert({ user_id: userId, content, entry_date: date });
+  if (error) throw new Error(`Falha ao salvar a nota: ${error.message}`);
+}
+
 // Uma consulta por grupo devolve o total e as capas mais recentes.
 async function fetchGroup(userId: string, group: CollectionGroup): Promise<CollectionPreview> {
   const { data, count, error } = await supabase

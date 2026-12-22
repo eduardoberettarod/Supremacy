@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 
+import NewEntryEditor from "@/components/Diary/NewEntryEditor";
 import ModulePlaceholder from "@/components/ModulePlaceholder";
 
-// Provisória: editor (sem id) e leitura da entrada (com id).
+// Sem id: criação de nota. Com id: leitura da entrada (ainda provisória).
 export default function DiaryEntryScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  return <ModulePlaceholder title={id ? "Entrada (em breve)" : "Nova entrada (em breve)"} />;
+  return id ? <ModulePlaceholder title="Entrada (em breve)" /> : <NewEntryEditor />;
 }

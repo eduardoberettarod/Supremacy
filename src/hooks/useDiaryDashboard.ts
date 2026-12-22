@@ -9,6 +9,9 @@ import { fetchCollectionSummary, fetchRecentEntries } from '@/services/diaryServ
 const entries = createUserResource(fetchRecentEntries, 30_000);
 const collection = createUserResource(fetchCollectionSummary, 30_000);
 
+// Ignora o TTL: usado depois de criar uma nota.
+export const refreshRecentEntries = (userId: string) => entries.load(userId, true);
+
 export function useDiaryDashboard() {
   const { session } = useAuth();
   const userId = session?.user.id ?? '';
