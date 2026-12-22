@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.surface.border,
-    backgroundColor: colors.black,
+    backgroundColor: colors.surface.card,
     overflow: 'hidden',
   },
   header: {

@@ -40,7 +40,7 @@ export default function DiaryScreen() {
         <CollectionCard
           title="Filmes, séries e animes"
           icon="movie-open-outline"
-          image={require("@/assets/image/movie.png")}
+          variant="media"
           preview={collection.data?.media}
           failed={!!collection.error}
           onPress={openMedia}
@@ -48,7 +48,7 @@ export default function DiaryScreen() {
         <CollectionCard
           title="Games"
           icon="gamepad-variant-outline"
-          image={require("@/assets/image/games.png")}
+          variant="games"
           preview={collection.data?.games}
           failed={!!collection.error}
           onPress={openGames}
