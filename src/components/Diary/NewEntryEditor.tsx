@@ -9,7 +9,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BackButton from '@/components/BackButton';
-import DiaryOrb from '@/components/Diary/DiaryOrb';
+import DiarySkull from '@/components/Diary/DiarySkull';
 import { useAuth } from '@/contexts/AuthContext';
 import { refreshRecentEntries } from '@/hooks/useDiaryDashboard';
 import { createEntry } from '@/services/diaryService';
@@ -35,8 +35,8 @@ export default function NewEntryEditor() {
   const empty = content.length === 0;
   const canSave = content.trim() !== '' && !saving && !saved;
   const date = openedAt.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  // a esfera encolhe quando o teclado reduz o espaço
-  const orbSize = Math.max(0, Math.min(280, areaHeight - 60));
+  // a caveira encolhe quando o teclado reduz o espaço
+  const skullSize = Math.max(0, Math.min(320, areaHeight - 60));
 
   // não perde o texto se voltar sem salvar
   usePreventRemove(content.trim() !== '' && !saved, ({ data }) => {
@@ -89,7 +89,7 @@ export default function NewEntryEditor() {
       >
         {empty && (
           <Animated.View entering={FadeIn} exiting={FadeOut.duration(180)} style={styles.empty}>
-            {orbSize > 60 && <DiaryOrb size={orbSize} />}
+            {skullSize > 60 && <DiarySkull size={skullSize} />}
             <Text style={styles.question}>Como foi seu dia?</Text>
           </Animated.View>
         )}
