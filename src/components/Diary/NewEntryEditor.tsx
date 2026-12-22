@@ -9,7 +9,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BackButton from '@/components/BackButton';
-import SkullParticles from '@/components/Diary/SkullParticles';
+import DiaryOrb from '@/components/Diary/DiaryOrb';
 import { useAuth } from '@/contexts/AuthContext';
 import { refreshRecentEntries } from '@/hooks/useDiaryDashboard';
 import { createEntry } from '@/services/diaryService';
@@ -35,8 +35,8 @@ export default function NewEntryEditor() {
   const empty = content.length === 0;
   const canSave = content.trim() !== '' && !saving && !saved;
   const date = openedAt.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  // a caveira encolhe quando o teclado reduz o espaço
-  const skullSize = Math.max(0, Math.min(230, (areaHeight - 60) / 1.1));
+  // a esfera encolhe quando o teclado reduz o espaço
+  const orbSize = Math.max(0, Math.min(280, areaHeight - 60));
 
   // não perde o texto se voltar sem salvar
   usePreventRemove(content.trim() !== '' && !saved, ({ data }) => {
@@ -89,7 +89,7 @@ export default function NewEntryEditor() {
       >
         {empty && (
           <Animated.View entering={FadeIn} exiting={FadeOut.duration(180)} style={styles.empty}>
-            {skullSize > 60 && <SkullParticles size={skullSize} />}
+            {orbSize > 60 && <DiaryOrb size={orbSize} />}
             <Text style={styles.question}>Como foi seu dia?</Text>
           </Animated.View>
         )}
@@ -118,11 +118,11 @@ export default function NewEntryEditor() {
           accessibilityState={{ disabled: !canSave, busy: saving }}
           style={({ pressed }) => [!canSave && !saving && styles.disabled, pressed && styles.pressed]}
         >
-          <LinearGradient colors={[colors.purple[600], colors.diary.medium, colors.orange[500]]} style={styles.check}>
+          <LinearGradient colors={[colors.diary.medium, colors.diary.dark]} style={styles.check}>
             {saving ? (
               <ActivityIndicator color={colors.white} />
             ) : (
-              <MaterialCommunityIcons name="check" size={28} color={colors.white} />
+              <MaterialCommunityIcons name="book-check-outline" size={26} color={colors.white} />
             )}
           </LinearGradient>
         </Pressable>
