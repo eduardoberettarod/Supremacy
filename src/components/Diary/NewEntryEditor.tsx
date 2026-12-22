@@ -2,14 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePreventRemove } from '@react-navigation/native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, useRouter } from 'expo-router';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BackButton from '@/components/BackButton';
-import DiarySkull from '@/components/Diary/DiarySkull';
 import { useAuth } from '@/contexts/AuthContext';
 import { refreshRecentEntries } from '@/hooks/useDiaryDashboard';
 import { createEntry } from '@/services/diaryService';
@@ -18,11 +18,14 @@ import { fonts } from '@/theme/fonts';
 import { errorMessage } from '@/utils/errors';
 import { localDateKey } from '@/utils/localDate';
 
+const CIRCLE = require('@/assets/image/circle.gif');
+
 export default function NewEntryEditor() {
   const router = useRouter();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
+  const reducedMotion = useReducedMotion();
   const input = useRef<TextInput>(null);
 
   // a data é fixada ao abrir a tela
@@ -35,8 +38,8 @@ export default function NewEntryEditor() {
   const empty = content.length === 0;
   const canSave = content.trim() !== '' && !saving && !saved;
   const date = openedAt.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  // a caveira encolhe quando o teclado reduz o espaço
-  const skullSize = Math.max(0, Math.min(320, areaHeight - 60));
+  // o círculo encolhe quando o teclado reduz o espaço
+  const circleSize = Math.max(0, Math.min(280, areaHeight - 60));
 
   // não perde o texto se voltar sem salvar
   usePreventRemove(content.trim() !== '' && !saved, ({ data }) => {
@@ -89,8 +92,16 @@ export default function NewEntryEditor() {
       >
         {empty && (
           <Animated.View entering={FadeIn} exiting={FadeOut.duration(180)} style={styles.empty}>
-            {skullSize > 60 && <DiarySkull size={skullSize} />}
-            <Text style={styles.question}>Como foi seu dia?</Text>
+            {circleSize > 60 && (
+              <View style={[styles.circle, { width: circleSize, height: circleSize }]} pointerEvents="none">
+                {/* o GIF é 16:9 com o círculo no centro: cover corta só as sobras laterais */}
+                <Image source={CIRCLE} contentFit="cover" autoplay={!reducedMotion} style={StyleSheet.absoluteFill} />
+              </View>
+            )}
+            <View>
+              <Text style={styles.subtitle}>Olá, Eduardo</Text>
+              <Text style={styles.question}>Como foi seu dia?</Text>
+            </View>
           </Animated.View>
         )}
       </Pressable>
@@ -150,8 +161,9 @@ const styles = StyleSheet.create({
   spacer: { width: 58 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   empty: { alignItems: 'center', gap: 18 },
+  // screen: o fundo quase preto do GIF se mistura com o fundo da tela
+  circle: { mixBlendMode: 'screen' },
   question: { fontFamily: fonts.medium, fontSize: 26, color: colors.white, textAlign: 'center' },
-  // flexShrink: textos longos rolam dentro do campo em vez de empurrar o cabeçalho
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 16, paddingTop: 8, flexShrink: 1 },
   field: {
     flex: 1,
@@ -177,4 +189,10 @@ const styles = StyleSheet.create({
   check: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.7 },
+  subtitle: {
+    color: colors.gray[700],
+    fontFamily: fonts.medium,
+    fontSize: 17,
+    textAlign: 'center'
+  }
 });
