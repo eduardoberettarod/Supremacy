@@ -39,9 +39,39 @@ export async function fetchRecentEntries(userId: string): Promise<DiaryEntrySumm
   return data.map((row) => ({ id: row.id, title: row.title, content: row.content, date: row.entry_date }));
 }
 
-export async function createEntry(userId: string, content: string, date: string): Promise<void> {
-  const { error } = await supabase.from('diary_entries').insert({ user_id: userId, content, entry_date: date });
+export async function createEntry(userId: string, title: string, content: string, date: string): Promise<string> {
+  const { data, error } = await supabase
+    .from('diary_entries')
+    .insert({ user_id: userId, title, content, entry_date: date })
+    .select('id')
+    .single();
   if (error) throw new Error(`Falha ao salvar a nota: ${error.message}`);
+  return data.id;
+}
+
+// No app a "categoria" da nota é uma tag do diário (diary_tags).
+export type DiaryCategory = { id: string; name: string };
+
+export async function fetchCategories(userId: string): Promise<DiaryCategory[]> {
+  const { data, error } = await supabase.from('diary_tags').select('id,name').eq('user_id', userId).order('name');
+  if (error) throw new Error(`Falha ao carregar as categorias: ${error.message}`);
+  return data;
+}
+
+export async function createCategory(userId: string, name: string): Promise<DiaryCategory> {
+  const { data, error } = await supabase.from('diary_tags').insert({ user_id: userId, name }).select('id,name').single();
+  if (error) {
+    // 23505: já existe uma categoria com esse nome
+    throw new Error(error.code === '23505' ? 'Já existe uma categoria com esse nome.' : error.message);
+  }
+  return data;
+}
+
+export async function setEntryCategory(userId: string, entryId: string, categoryId: string): Promise<void> {
+  const { error } = await supabase
+    .from('diary_entry_tags')
+    .insert({ user_id: userId, entry_id: entryId, tag_id: categoryId });
+  if (error) throw new Error(error.message);
 }
 
 // Uma consulta por grupo devolve o total e as capas mais recentes.
