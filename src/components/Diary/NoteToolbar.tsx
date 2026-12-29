@@ -8,15 +8,12 @@ import { fonts } from '@/theme/fonts';
 
 type Props = {
   value: NoteStyle;
-  onChange: (value: NoteStyle) => void;
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
+  onChange: (patch: Partial<NoteStyle>) => void;
   disabled?: boolean;
 };
 
-export default function NoteToolbar({ value, onChange, canUndo, canRedo, onUndo, onRedo, disabled }: Props) {
+// só é montada enquanto há texto selecionado
+export default function NoteToolbar({ value, onChange, disabled }: Props) {
   const [panel, setPanel] = useState<'size' | 'color' | null>(null);
   const toggle = (next: 'size' | 'color') => setPanel((current) => (current === next ? null : next));
 
@@ -27,7 +24,7 @@ export default function NoteToolbar({ value, onChange, canUndo, canRedo, onUndo,
           {NOTE_SIZES.map((size) => (
             <Pressable
               key={size}
-              onPress={() => onChange({ ...value, size })}
+              onPress={() => onChange({ size })}
               disabled={disabled}
               accessibilityRole="button"
               accessibilityState={{ selected: size === value.size }}
@@ -44,7 +41,7 @@ export default function NoteToolbar({ value, onChange, canUndo, canRedo, onUndo,
           {NOTE_COLORS.map((item) => (
             <Pressable
               key={item.value}
-              onPress={() => onChange({ ...value, color: item.value })}
+              onPress={() => onChange({ color: item.value })}
               disabled={disabled}
               accessibilityRole="button"
               accessibilityLabel={`Cor ${item.name}`}
@@ -70,46 +67,24 @@ export default function NoteToolbar({ value, onChange, canUndo, canRedo, onUndo,
         </Pressable>
 
         <Pressable
-          onPress={() => toggle('color')}
-          accessibilityRole="button"
-          accessibilityLabel="Cor do texto"
-          accessibilityState={{ expanded: panel === 'color' }}
-          style={[styles.button, panel === 'color' && styles.active]}
-        >
-          <View style={[styles.swatch, { backgroundColor: value.color }]} />
-        </Pressable>
-
-        <Pressable
-          onPress={() => onChange({ ...value, bold: !value.bold })}
+          onPress={() => onChange({ bold: !value.bold })}
           disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel="Negrito"
           accessibilityState={{ selected: value.bold }}
           style={[styles.button, value.bold && styles.active]}
         >
-          <MaterialCommunityIcons name="format-bold" size={22} color={value.bold ? colors.diary.light : colors.white} />
-        </Pressable>
-
-        <View style={styles.divider} />
-
-        <Pressable
-          onPress={onUndo}
-          disabled={disabled || !canUndo}
-          accessibilityRole="button"
-          accessibilityLabel="Desfazer"
-          style={[styles.button, !canUndo && styles.off]}
-        >
-          <MaterialCommunityIcons name="undo" size={22} color={colors.white} />
+          <MaterialCommunityIcons name="format-bold" size={22} color={colors.white} />
         </Pressable>
 
         <Pressable
-          onPress={onRedo}
-          disabled={disabled || !canRedo}
+          onPress={() => toggle('color')}
           accessibilityRole="button"
-          accessibilityLabel="Refazer"
-          style={[styles.button, !canRedo && styles.off]}
+          accessibilityLabel="Cor do texto"
+          accessibilityState={{ expanded: panel === 'color' }}
+          style={[styles.button, styles.colorButton, panel === 'color' && styles.active]}
         >
-          <MaterialCommunityIcons name="redo" size={22} color={colors.white} />
+          <View style={[styles.swatch, { backgroundColor: value.color }]} />
         </Pressable>
       </View>
     </View>
@@ -118,25 +93,22 @@ export default function NoteToolbar({ value, onChange, canUndo, canRedo, onUndo,
 
 const styles = StyleSheet.create({
   box: {
-    marginHorizontal: 12,
-    marginTop: 8,
-    padding: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     gap: 6,
-    borderRadius: 24,
-    borderWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: colors.surface.borderStrong,
-    backgroundColor: colors.surface.raised,
+    backgroundColor: colors.black,
   },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  colorButton: { marginLeft: 'auto' },
   options: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },
-  button: { minWidth: 44, height: 44, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  sizeButton: { flexDirection: 'row', gap: 2, paddingHorizontal: 10 },
-  sizeOption: { minWidth: 48, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.white },
-  swatchRing: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  button: { minWidth: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  sizeButton: { flexDirection: 'row', gap: 4, paddingHorizontal: 10 },
+  sizeOption: { minWidth: 44, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.medium, fontSize: 14, color: colors.gray[400] },
+  swatchRing: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 22, height: 22, borderRadius: 11 },
-  divider: { width: 1, height: 22, backgroundColor: colors.surface.borderStrong },
-  active: { backgroundColor: 'rgba(236, 72, 153, 0.14)' },
-  activeText: { color: colors.diary.light },
-  off: { opacity: 0.3 },
+  active: { backgroundColor: colors.surface.raised },
+  activeText: { color: colors.white },
 });

@@ -1,18 +1,18 @@
 // Histórico de desfazer/refazer do texto, sem dependência de React.
-export type TextHistory = { past: string[]; present: string; future: string[] };
+export type History<T> = { past: T[]; present: T; future: T[] };
 
 const LIMIT = 100;
 
-export const emptyHistory: TextHistory = { past: [], present: '', future: [] };
+export const emptyHistory = <T>(present: T): History<T> => ({ past: [], present, future: [] });
 
 // merge junta a digitação contínua em um único passo, como no Ctrl+Z
-export function typeText(history: TextHistory, text: string, merge: boolean): TextHistory {
-  if (text === history.present) return history;
+export function push<T>(history: History<T>, next: T, merge: boolean): History<T> {
+  if (next === history.present) return history;
   const past = merge && history.past.length ? history.past : [...history.past, history.present].slice(-LIMIT);
-  return { past, present: text, future: [] };
+  return { past, present: next, future: [] };
 }
 
-export function undo(history: TextHistory): TextHistory {
+export function undo<T>(history: History<T>): History<T> {
   if (!history.past.length) return history;
   return {
     past: history.past.slice(0, -1),
@@ -21,7 +21,7 @@ export function undo(history: TextHistory): TextHistory {
   };
 }
 
-export function redo(history: TextHistory): TextHistory {
+export function redo<T>(history: History<T>): History<T> {
   if (!history.future.length) return history;
   return {
     past: [...history.past, history.present],

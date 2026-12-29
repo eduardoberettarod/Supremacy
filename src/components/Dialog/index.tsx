@@ -7,7 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 
-type DialogButton = { text: string; style?: 'default' | 'cancel' | 'destructive'; onPress?: () => void };
+type DialogButton = { text: string; style?: 'default' | 'cancel' | 'destructive'; order?: number; onPress?: () => void };
 type DialogItem = { id: number; title: string; message?: string; buttons: DialogButton[] };
 type ToastType = 'success' | 'delete' | 'error';
 type ToastItem = { id: number; text: string; type: ToastType; detail?: string };
@@ -85,6 +85,9 @@ export function DialogHost() {
   // três opções ficam empilhadas, com "cancelar" por último; até duas, lado a lado à direita
   const stacked = !!item && item.buttons.length > 2;
   const buttons = [...(item?.buttons ?? [])].sort((a, b) => {
+    if (a.order !== undefined || b.order !== undefined) {
+      return (a.order ?? 0) - (b.order ?? 0);
+    }
     const diff = Number(a.style === 'cancel') - Number(b.style === 'cancel');
     return stacked ? diff : -diff;
   });

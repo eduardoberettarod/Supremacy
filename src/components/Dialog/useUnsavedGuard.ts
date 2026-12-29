@@ -10,6 +10,7 @@ export function askUnsaved(save: Save, discard: () => void) {
   dialog.alert('Salvar alterações?', 'Há alterações que ainda não foram salvas.', [
     {
       text: 'Salvar',
+      order: 0,
       onPress: () => {
         void save().then((ok) => {
           // o erro da operação já mostra um aviso; aqui cobre campos incompletos
@@ -17,8 +18,8 @@ export function askUnsaved(save: Save, discard: () => void) {
         });
       },
     },
-    { text: 'Descartar e sair', style: 'destructive', onPress: discard },
-    { text: 'Continuar editando', style: 'cancel' },
+    { text: 'Continuar editando', style: 'cancel', order: 1 },
+    { text: 'Descartar e sair', style: 'destructive', order: 2, onPress: discard },
   ]);
 }
 

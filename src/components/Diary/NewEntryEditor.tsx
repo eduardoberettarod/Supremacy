@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,6 +20,7 @@ import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { errorMessage } from '@/utils/errors';
 import { localDateKey } from '@/utils/localDate';
+import { sliceRuns, styleOfRange, type NoteStyle } from '@/utils/richText';
 
 export default function NewEntryEditor() {
   const router = useRouter();
@@ -30,8 +31,11 @@ export default function NewEntryEditor() {
   // a data é fixada ao abrir a tela
   const [openedAt] = useState(() => new Date());
   const history = useTextHistory();
-  const content = history.text;
-  const [noteStyle, setNoteStyle] = useState(DEFAULT_NOTE_STYLE);
+  const { text: content, runs } = history.doc;
+  const inputRef = useRef<TextInput>(null);
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+  // a ref é lida ao digitar, antes de a tela redesenhar
+  const selectionRef = useRef(selection);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<DiaryCategory | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -69,7 +73,7 @@ export default function NewEntryEditor() {
         }
       }
       // falhar aqui só perde a formatação: a nota já está no Supabase
-      await saveNoteStyle(userId, entryId, noteStyle).catch(() => { });
+      await saveNoteStyle(userId, entryId, sliceRuns(runs, content.length - content.trimStart().length, content.trimEnd().length)).catch(() => { });
       void refreshRecentEntries(userId);
       setSaved(true);
       if (categoryError) dialog.toast('Nota salva sem a categoria', 'error', categoryError);
@@ -81,6 +85,25 @@ export default function NewEntryEditor() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const select = (next: { start: number; end: number }) => {
+    selectionRef.current = next;
+    setSelection(next);
+  };
+  const hasSelection = selection.end > selection.start && selection.end <= content.length;
+
+  const format = (patch: Partial<NoteStyle>) => {
+    const range = selectionRef.current;
+    history.format(range, patch);
+    // redesenhar os trechos pode desfazer a seleção no aparelho: recoloca
+    requestAnimationFrame(() => inputRef.current?.setSelection(range.start, range.end));
+  };
+
+  // desfazer muda o texto, então a seleção antiga deixa de valer
+  const travel = (step: () => void) => {
+    select({ start: 0, end: 0 });
+    step();
   };
 
   const openSheet = () => {
@@ -128,8 +151,9 @@ export default function NewEntryEditor() {
 
         {/* como um bloco de notas: a área abaixo do topo é toda o campo de texto */}
         <TextInput
-          value={content}
-          onChangeText={history.change}
+          ref={inputRef}
+          onChangeText={(text) => history.change(text, selectionRef.current, DEFAULT_NOTE_STYLE)}
+          onSelectionChange={(event) => select(event.nativeEvent.selection)}
           editable={!saving}
           autoFocus
           multiline
@@ -138,27 +162,47 @@ export default function NewEntryEditor() {
           selectionColor={colors.diary.medium}
           cursorColor={colors.diary.medium}
           accessibilityLabel="Texto da nota"
-          style={[
-            styles.input,
-            {
-              fontSize: noteStyle.size,
-              lineHeight: Math.round(noteStyle.size * 1.5),
-              color: noteStyle.color,
-              fontFamily: noteStyle.bold ? fonts.bold : fonts.regular,
-            },
-          ]}
-        />
+          style={styles.input}
+        >
+          {/* cada trecho com o seu estilo; o TextInput não recebe value */}
+          {runs.map((run, index) => {
+            const start = runs.slice(0, index).reduce((total, item) => total + item.length, 0);
+            return (
+              <Text
+                key={index}
+                style={{ fontSize: run.size, color: run.color, fontFamily: run.bold ? fonts.bold : fonts.regular }}
+              >
+                {content.slice(start, start + run.length)}
+              </Text>
+            );
+          })}
+        </TextInput>
 
         <View style={{ paddingBottom: keyboardOpen ? 32 : insets.bottom }}>
-          <NoteToolbar
-            value={noteStyle}
-            onChange={setNoteStyle}
-            canUndo={history.canUndo}
-            canRedo={history.canRedo}
-            onUndo={history.undo}
-            onRedo={history.redo}
-            disabled={saving}
-          />
+          <View style={styles.history}>
+            {([
+              ['undo', 'Desfazer', history.canUndo, history.undo],
+              ['redo', 'Refazer', history.canRedo, history.redo],
+            ] as const).map(([icon, label, enabled, step]) => (
+              <Pressable
+                key={icon}
+                onPress={() => travel(step)}
+                disabled={saving || !enabled}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                style={({ pressed }) => [styles.round, !enabled && styles.disabled, pressed && styles.pressed]}
+              >
+                <MaterialCommunityIcons name={icon} size={22} color={colors.white} />
+              </Pressable>
+            ))}
+          </View>
+          {hasSelection && (
+            <NoteToolbar
+              value={styleOfRange(history.doc, selection, DEFAULT_NOTE_STYLE)}
+              onChange={format}
+              disabled={saving}
+            />
+          )}
         </View>
       </KeyboardAvoidingView>
 
@@ -193,12 +237,26 @@ const styles = StyleSheet.create({
   pillText: { flexShrink: 1 },
   pillTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
   pillDate: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.gray[500] },
+  history: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 16, paddingTop: 6 },
+  round: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.surface.borderStrong,
+    backgroundColor: colors.surface.card,
+  },
   input: {
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 12,
     textAlignVertical: 'top',
+    fontFamily: fonts.regular,
+    fontSize: DEFAULT_NOTE_STYLE.size,
+    color: DEFAULT_NOTE_STYLE.color,
   },
   check: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.4 },
