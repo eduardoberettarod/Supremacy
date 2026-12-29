@@ -9,7 +9,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { dialog } from '@/components/Dialog';
 import { useAuth } from '@/contexts/AuthContext';
-import { createCategory, fetchCategories, type DiaryCategory } from '@/services/diaryService';
+import { createCategory, deleteCategory, fetchCategories, type DiaryCategory } from '@/services/diaryService';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
 import { errorMessage } from '@/utils/errors';
@@ -34,6 +34,8 @@ export default function NoteSheet({ title, onChangeTitle, category, onChangeCate
   const [loadError, setLoadError] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
+  const [managing, setManaging] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const translateY = useSharedValue(height);
 
@@ -97,6 +99,30 @@ export default function NoteSheet({ title, onChangeTitle, category, onChangeCate
     }
   };
 
+  const remove = async (item: DiaryCategory) => {
+    if (!userId) return;
+    setDeletingId(item.id);
+    try {
+      await deleteCategory(userId, item.id);
+      setCategories((current) => (current ?? []).filter((other) => other.id !== item.id));
+      if (category?.id === item.id) onChangeCategory(null);
+      // sem categorias não há o que gerenciar
+      if (categories?.length === 1) setManaging(false);
+      dialog.toast('Categoria excluída', 'delete');
+    } catch (error) {
+      dialog.toast('Não foi possível excluir a categoria', 'error', errorMessage(error));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const confirmRemove = (item: DiaryCategory) => {
+    dialog.alert('Excluir categoria?', `"${item.name}" será removida. As notas dela continuam salvas, só ficam sem essa categoria.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Excluir', style: 'destructive', onPress: () => void remove(item) },
+    ]);
+  };
+
   const drag = Gesture.Pan()
     .activeOffsetY(8)
     .onStart(() => {
@@ -153,7 +179,19 @@ export default function NoteSheet({ title, onChangeTitle, category, onChangeCate
                 style={styles.input}
               />
 
-              <Text style={styles.label}>Categoria</Text>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>Categoria</Text>
+                {!!categories?.length && (
+                  <Pressable
+                    onPress={() => setManaging((value) => !value)}
+                    hitSlop={12}
+                    accessibilityRole="button"
+                    accessibilityLabel={managing ? 'Concluir edição das categorias' : 'Excluir categorias'}
+                  >
+                    <Text style={styles.manage}>{managing ? 'Concluir' : 'Editar'}</Text>
+                  </Pressable>
+                )}
+              </View>
               {loadError ? (
                 <Pressable onPress={() => void load()} accessibilityRole="button">
                   <Text style={styles.error}>{loadError} Toque para tentar de novo.</Text>
@@ -169,14 +207,17 @@ export default function NoteSheet({ title, onChangeTitle, category, onChangeCate
                     return (
                       <Pressable
                         key={item.id}
-                        // tocar de novo remove a categoria
-                        onPress={() => onChangeCategory(selected ? null : item)}
+                        // no modo de edição o toque exclui; fora dele, tocar de novo desmarca
+                        onPress={() => (managing ? confirmRemove(item) : onChangeCategory(selected ? null : item))}
+                        disabled={deletingId !== null}
                         accessibilityRole="button"
+                        accessibilityLabel={managing ? `Excluir categoria ${item.name}` : item.name}
                         accessibilityState={{ selected }}
-                        style={[styles.chip, selected && styles.chipSelected]}
+                        style={[styles.chip, selected && styles.chipSelected, deletingId === item.id && styles.disabled]}
                       >
                         {selected && <MaterialCommunityIcons name="check" size={16} color={colors.diary.light} />}
                         <Text style={[styles.chipText, selected && styles.chipTextSelected]} numberOfLines={1}>{item.name}</Text>
+                        {managing && <MaterialCommunityIcons name="trash-can-outline" size={16} color={colors.red[400]} />}
                       </Pressable>
                     );
                   })}
@@ -235,6 +276,8 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   body: { paddingHorizontal: 20, gap: 12 },
   label: { fontFamily: fonts.medium, fontSize: 13, color: colors.gray[400], marginTop: 4 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  manage: { fontFamily: fonts.semibold, fontSize: 13, color: colors.diary.light, marginTop: 4 },
   input: {
     height: 52,
     paddingHorizontal: 18,

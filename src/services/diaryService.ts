@@ -67,6 +67,12 @@ export async function createCategory(userId: string, name: string): Promise<Diar
   return data;
 }
 
+// os vínculos em diary_entry_tags saem em cascata; as notas continuam salvas
+export async function deleteCategory(userId: string, categoryId: string): Promise<void> {
+  const { error } = await supabase.from('diary_tags').delete().eq('user_id', userId).eq('id', categoryId);
+  if (error) throw new Error(error.message);
+}
+
 export async function setEntryCategory(userId: string, entryId: string, categoryId: string): Promise<void> {
   const { error } = await supabase
     .from('diary_entry_tags')
